@@ -1,0 +1,4208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="carbon">
+<title>Hệ Thống Quản Lý Thi Đua &amp; Chấm Điểm Sao Đỏ - TT GDNN-GDTX Phú Mỹ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+
+  /* Page and surfaces (Carbon) */
+  --background: #ffffff;
+  --surface-container-low: #f4f4f4;
+  --surface-container: #f4f4f4;
+  --surface-container-high: #e0e0e0;
+
+  /* Ink */
+  --on-surface: #161616;
+  --on-surface-variant: #525252;
+
+  /* Rules */
+  --outline: #8d8d8d;
+  --outline-variant: #e0e0e0;
+
+  /* Accents */
+  --primary: #0f62fe;
+  --primary-hover: #0353e9;
+  --on-primary: #ffffff;
+  --primary-container: #d0e2ff;
+  --on-primary-container: #161616;
+  --secondary: #6f6f6f;
+  --tertiary: #198038;
+  --error: #da1e28;
+  --error-hover: #ba1b23;
+  --on-error: #ffffff;
+
+  /* Semantics & Badges */
+  --positive: #198038;
+  --warning: #b28600;
+  --focus: #0f62fe;
+
+  --badge-success-bg: #defbe6;
+  --badge-success-fg: #0e6027;
+  --badge-info-bg: #d0e2ff;
+  --badge-info-fg: #161616;
+  --badge-purple-bg: #e5dbff;
+  --badge-purple-fg: #491d8b;
+  --badge-warning-bg: #fef3c7;
+  --badge-warning-fg: #78350f;
+  --badge-danger-bg: #ffd7d9;
+  --badge-danger-fg: #750e13;
+  --badge-critical-bg: #471114;
+  --badge-critical-fg: #ffffff;
+  --badge-gold-bg: #ffe082;
+  --badge-gold-fg: #4e342e;
+  --badge-gold-border: #b28600;
+  --row-hover-bg: #edf5ff;
+  --featured-tile-bg: #edf5ff;
+  --modal-backdrop-bg: rgb(22 22 22 / 0.6);
+
+  /* Data series */
+  --data-1: #0f62fe;
+  --data-2: #6929c4;
+  --data-3: #005d5d;
+  --data-4: #9f1853;
+  --data-context: #8d8d8d;
+
+  /* Typography */
+  --font-headline: 'IBM Plex Sans', sans-serif;
+  --font-body: 'IBM Plex Sans', sans-serif;
+  --font-label: 'IBM Plex Mono', monospace;
+
+  /* Type Scale (Dashboard / Focused Tool) */
+  --display-size: clamp(1.5rem, 1.25rem + 1vw, 2.05rem);
+  --headline-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+  --subhead-size: clamp(1.02rem, 0.96rem + 0.25vw, 1.15rem);
+  --body-size: clamp(0.9375rem, 0.9rem + 0.12vw, 1rem);
+  --label-size: 0.75rem;
+
+  /* Shapes & Effects */
+  --rounded: 0.125rem;
+  --rounded-lg: 0.25rem;
+  --rounded-full: 0.75rem;
+  --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+  --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+  --rule: 1px solid var(--outline-variant);
+  --rule-strong: 2px solid var(--on-surface);
+  --field-rule: 1px solid var(--outline);
+  --indicator: 2px solid var(--primary);
+
+  /* Spacing Scale */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* Base Reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Layout Shell */
+.app-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: var(--space-md) var(--space-lg) var(--space-2xl);
+}
+.app-container * { min-width: 0; }
+
+/* Masthead */
+.top-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-md);
+  padding-bottom: var(--space-md);
+  border-bottom: var(--rule-strong);
+}
+.org-badge {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.org-badge .sub-unit {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+  font-weight: 500;
+}
+.org-badge .main-title {
+  font-family: var(--font-headline);
+  font-size: var(--display-size);
+  font-weight: 300;
+  line-height: 1.18;
+  color: var(--on-surface);
+  margin: 0;
+}
+.org-badge .main-title strong {
+  font-weight: 600;
+}
+.masthead-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.control-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--on-surface-variant);
+  font-weight: 500;
+}
+
+/* Form Controls (Carbon 40px row parity) */
+.select-input, .text-input, .number-input, .textarea-input {
+  height: 40px;
+  padding: 0 var(--space-md);
+  background: var(--surface-container-low);
+  border: none;
+  border-bottom: var(--field-rule);
+  border-radius: var(--rounded);
+  color: var(--on-surface);
+  outline: none;
+  transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.select-input {
+  padding-right: var(--space-xl);
+}
+.textarea-input {
+  height: auto;
+  min-height: 84px;
+  padding: var(--space-sm) var(--space-md);
+  resize: vertical;
+}
+.select-input:focus, .text-input:focus, .number-input:focus, .textarea-input:focus {
+  box-shadow: inset 0 -2px 0 0 var(--primary);
+}
+.select-input:disabled, .text-input:disabled, .number-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Buttons (Carbon square corners) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-sm);
+  height: 40px;
+  padding: 0 var(--space-md);
+  border: 1px solid transparent;
+  border-radius: var(--rounded);
+  font-weight: 400;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+.btn-secondary {
+  background: transparent;
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+.btn-ghost {
+  background: var(--surface-container);
+  color: var(--on-surface);
+  border-color: var(--outline-variant);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-container-high);
+}
+.btn-danger {
+  background: var(--error);
+  color: var(--on-error);
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--error-hover);
+}
+.btn-sm {
+  height: 32px;
+  padding: 0 var(--space-sm);
+  font-size: 0.85rem;
+}
+
+/* User Session Strip */
+.session-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface-container);
+  border-bottom: var(--rule);
+  margin-top: var(--space-sm);
+}
+.session-user-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  font-size: 0.9rem;
+}
+.session-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+/* Notification Banner */
+.carbon-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  background: var(--surface-container);
+  border-left: 3px solid var(--primary);
+  padding: var(--space-sm) var(--space-md);
+  margin-top: var(--space-sm);
+  margin-bottom: var(--space-md);
+  font-size: 0.9rem;
+}
+.carbon-toast.success { border-left-color: var(--tertiary); }
+.carbon-toast.warning { border-left-color: var(--warning); }
+.carbon-toast.error { border-left-color: var(--error); }
+
+/* KPI Deck */
+.kpi-deck {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+.kpi-tile {
+  background: var(--surface-container);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-bottom: 2px solid transparent;
+  min-height: 108px;
+}
+.kpi-tile.featured {
+  border-bottom: var(--indicator);
+  background: var(--featured-tile-bg);
+}
+.kpi-tile.warning {
+  border-bottom: 2px solid var(--warning);
+}
+.kpi-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.kpi-value {
+  font-family: var(--font-label);
+  font-size: 1.9rem;
+  font-weight: 300;
+  color: var(--on-surface);
+  line-height: 1.15;
+  margin: var(--space-xs) 0;
+}
+.kpi-sub {
+  font-size: 0.82rem;
+  color: var(--on-surface-variant);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+/* Carbon Tabs */
+.tabs-nav {
+  display: flex;
+  border-bottom: var(--rule);
+  gap: var(--space-xs);
+  overflow-x: auto;
+  margin-bottom: var(--space-lg);
+}
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  min-height: 44px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--on-surface-variant);
+  font-family: var(--font-headline);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.tab-btn:hover {
+  color: var(--on-surface);
+  background: var(--surface-container-low);
+}
+.tab-btn.active {
+  color: var(--on-surface);
+  font-weight: 600;
+  border-bottom: var(--indicator);
+  background: var(--surface-container-low);
+}
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+/* Grid Layouts */
+.two-col-layout {
+  display: grid;
+  grid-template-columns: 440px minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+.equal-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+  align-items: start;
+}
+@media (max-width: 1024px) {
+  .two-col-layout, .equal-two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.panel-box {
+  background: var(--surface-container);
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+.panel-box .panel-box {
+  background: var(--surface-container-high);
+}
+.panel-box-title {
+  font-family: var(--font-headline);
+  font-size: var(--subhead-size);
+  font-weight: 600;
+  margin: 0 0 var(--space-md) 0;
+  padding-bottom: var(--space-sm);
+  border-bottom: var(--rule);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* Form Layout */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+.form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+@media (max-width: 640px) {
+  .form-grid, .form-grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-container {
+    padding: var(--space-sm) var(--space-sm) var(--space-xl);
+  }
+}
+.form-full { grid-column: 1 / -1; }
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.field-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--on-surface-variant);
+  font-weight: 500;
+}
+
+/* Category Selector Tabs */
+.quick-category-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
+}
+.pill-btn {
+  padding: var(--space-xs) var(--space-sm);
+  min-height: 32px;
+  background: var(--surface-container-high);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  font-size: var(--label-size);
+  cursor: pointer;
+  color: var(--on-surface);
+  font-family: var(--font-label);
+}
+.pill-btn.active {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+
+.rule-selector-list {
+  max-height: 240px;
+  overflow-y: auto;
+  border: var(--rule);
+  background: var(--background);
+}
+.rule-item-radio {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  cursor: pointer;
+  border-bottom: var(--rule);
+  font-size: 0.875rem;
+}
+.rule-item-radio:hover {
+  background: var(--surface-container-low);
+}
+.rule-item-radio input[type="radio"] {
+  margin-top: 3px;
+}
+.rule-item-name {
+  font-weight: 400;
+  color: var(--on-surface);
+  flex: 1;
+}
+.rule-item-pts {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--label-size);
+  padding: 2px var(--space-xs);
+  border-radius: var(--rounded);
+  white-space: nowrap;
+}
+.pts-minus { background: var(--badge-danger-bg); color: var(--badge-danger-fg); }
+.pts-plus { background: var(--badge-success-bg); color: var(--badge-success-fg); }
+.pts-zero { background: var(--surface-container-high); color: var(--on-surface); }
+
+/* Data Tables (Carbon) */
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--background);
+  border: var(--rule);
+}
+.carbon-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+}
+.carbon-table th {
+  background: var(--surface-container-high);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--on-surface);
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: var(--field-rule);
+  white-space: nowrap;
+}
+.carbon-table td {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: var(--rule);
+  color: var(--on-surface);
+  vertical-align: middle;
+}
+.carbon-table tbody tr:nth-child(even) td {
+  background: var(--surface-container-low);
+}
+.carbon-table tbody tr:hover td {
+  background: var(--row-hover-bg);
+}
+.table-num {
+  font-family: var(--font-label);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.total-col-cell {
+  font-family: var(--font-label);
+  font-weight: 700;
+  background: var(--surface-container-high);
+}
+
+/* Badges & Tags (only tags use --rounded-full) */
+.rank-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  font-family: var(--font-label);
+  font-weight: 600;
+}
+.badge-rank-1 {
+  background: var(--badge-gold-bg);
+  color: var(--badge-gold-fg);
+  border: 1px solid var(--badge-gold-border);
+  padding: 2px var(--space-sm);
+  font-weight: 700;
+  border-radius: var(--rounded);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.badge-rank-top {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  padding: 2px var(--space-sm);
+  font-weight: 600;
+  border-radius: var(--rounded);
+}
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 24px;
+  padding: 2px var(--space-sm);
+  border-radius: var(--rounded-full);
+  font-size: var(--label-size);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.status-xuat-sac { background: var(--badge-success-bg); color: var(--badge-success-fg); }
+.status-tot { background: var(--badge-info-bg); color: var(--badge-info-fg); }
+.status-kha { background: var(--badge-purple-bg); color: var(--badge-purple-fg); }
+.status-trung-binh { background: var(--badge-warning-bg); color: var(--badge-warning-fg); }
+.status-yeu { background: var(--badge-danger-bg); color: var(--badge-danger-fg); }
+.status-am { background: var(--badge-critical-bg); color: var(--badge-critical-fg); }
+
+.tag-labor-exempt {
+  background: var(--badge-success-bg);
+  color: var(--badge-success-fg);
+  border: 1px solid var(--tertiary);
+  padding: 2px var(--space-sm);
+  font-size: var(--label-size);
+  border-radius: var(--rounded-full);
+  display: inline-block;
+}
+.tag-labor-required {
+  background: var(--badge-danger-bg);
+  color: var(--badge-danger-fg);
+  border: 1px solid var(--error);
+  padding: 2px var(--space-sm);
+  font-size: var(--label-size);
+  border-radius: var(--rounded-full);
+  display: inline-block;
+}
+
+/* Filter Bar */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+  align-items: center;
+}
+.filter-chip {
+  background: var(--surface-container);
+  border: var(--rule);
+  padding: var(--space-xs) var(--space-sm);
+  min-height: 36px;
+  font-size: 0.82rem;
+  font-family: var(--font-label);
+  cursor: pointer;
+  border-radius: var(--rounded);
+  color: var(--on-surface);
+}
+.filter-chip.active {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+
+/* Modals (Floating panels) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--modal-backdrop-bg);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--space-md);
+}
+.modal-backdrop.open { display: flex; }
+.modal-window {
+  background: var(--background);
+  width: 100%;
+  max-width: 860px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-2);
+  border-top: 3px solid var(--primary);
+}
+.modal-window.narrow { max-width: 520px; }
+.modal-header {
+  padding: var(--space-md);
+  border-bottom: var(--rule);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.modal-title {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-size: var(--headline-size);
+  font-weight: 600;
+}
+.modal-body {
+  padding: var(--space-md);
+  overflow-y: auto;
+}
+.modal-footer {
+  padding: var(--space-sm) var(--space-md);
+  border-top: var(--rule);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  background: var(--surface-container-low);
+}
+
+/* Admin Sub-nav */
+.subtabs-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  border-bottom: var(--rule);
+  margin-bottom: var(--space-md);
+}
+.subtab-btn {
+  padding: var(--space-sm) var(--space-md);
+  min-height: 40px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--on-surface-variant);
+  font-family: var(--font-headline);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.subtab-btn.active {
+  color: var(--on-surface);
+  font-weight: 600;
+  border-bottom: var(--indicator);
+  background: var(--surface-container-low);
+}
+.subtab-pane { display: none; }
+.subtab-pane.active { display: block; }
+
+/* Rules Cards */
+.rule-card {
+  background: var(--surface-container);
+  padding: var(--space-md);
+  border-left: 3px solid var(--outline);
+  margin-bottom: var(--space-md);
+}
+.rule-card h4 {
+  margin: 0 0 var(--space-xs) 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.rule-table-compact {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  margin-top: var(--space-xs);
+}
+.rule-table-compact th, .rule-table-compact td {
+  padding: var(--space-xs) var(--space-sm);
+  border-bottom: var(--rule);
+  text-align: left;
+}
+
+/* Code Preview */
+.code-block {
+  background: var(--on-surface);
+  color: var(--background);
+  font-family: var(--font-label);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  padding: var(--space-md);
+  overflow-x: auto;
+  max-height: 360px;
+  margin: 0;
+  white-space: pre;
+}
+
+/* Helper / Inline Feedback */
+.inline-msg {
+  padding: var(--space-sm) var(--space-md);
+  font-size: 0.85rem;
+  border-left: 3px solid var(--primary);
+  background: var(--surface-container-low);
+  margin-top: var(--space-sm);
+}
+.inline-msg.error { border-left-color: var(--error); background: var(--badge-danger-bg); color: var(--badge-danger-fg); }
+.inline-msg.success { border-left-color: var(--tertiary); background: var(--badge-success-bg); color: var(--badge-success-fg); }
+.inline-msg.warning { border-left-color: var(--warning); background: var(--badge-warning-bg); color: var(--badge-warning-fg); }
+
+.mono-muted {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+}
+
+/* Print Layout */
+.print-header, .print-signatures { display: none; }
+@media print {
+  body { background: var(--background); color: var(--on-surface); font-size: 10pt; }
+  .top-masthead, .session-bar, .tabs-nav, .kpi-deck, .btn, .filter-bar, .no-print, .carbon-toast {
+    display: none !important;
+  }
+  .app-container { max-width: 100%; padding: 0; margin: 0; }
+  .tab-pane { display: none !important; }
+  #tab-leaderboard { display: block !important; }
+  .table-container { border: 1px solid var(--on-surface); }
+  .carbon-table th, .carbon-table td {
+    border: 1px solid var(--on-surface-variant) !important;
+    padding: 4px 6px !important;
+  }
+  .print-header { display: block !important; text-align: center; margin-bottom: var(--space-md); }
+  .print-signatures {
+    display: flex !important;
+    justify-content: space-between;
+    margin-top: var(--space-xl);
+    page-break-inside: avoid;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <!-- Printable Report Header -->
+  <div class="print-header">
+    <div style="display: flex; justify-content: space-between; font-size: 9pt;">
+      <div>
+        <strong>TRUNG TÂM GDNN - GDTX PHÚ MỸ</strong><br>
+        <strong>BAN CHẤP HÀNH ĐOÀN TRUNG TÂM</strong>
+      </div>
+      <div>
+        <strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong><br>
+        <em>Độc lập – Tự do – Hạnh phúc</em>
+      </div>
+    </div>
+    <h3 style="margin: 12px 0 4px 0; text-transform: uppercase;">BẢNG TỔNG HỢP KẾT QUẢ THI ĐUA HỌC VIÊN CÁC LỚP</h3>
+    <div id="print-week-subtitle" style="font-style: italic; font-size: 9pt;">Bảng Tổng Hợp Thi Đua Tuần 9 - Năm học 2026 - 2027</div>
+  </div>
+
+  <!-- Masthead -->
+  <header class="top-masthead">
+    <div class="org-badge">
+      <span class="sub-unit">TRUNG TÂM GDNN - GDTX PHÚ MỸ &bull; NĂM HỌC 2026–2027</span>
+      <h1 class="main-title">Hệ Thống <strong>Thi Đua &amp; Chấm Điểm Sao Đỏ</strong></h1>
+    </div>
+    <div class="masthead-controls">
+      <div class="control-group">
+        <label class="control-label" for="weekSelect">Tuần học (35 tuần)</label>
+        <select id="weekSelect" class="select-input" onchange="handleWeekChange(this.value)"></select>
+      </div>
+      <div class="control-group">
+        <button class="btn btn-primary" onclick="exportCompetitionCSV()">
+          <i data-lucide="download" style="width: 16px; height: 16px;"></i>
+          <span>Xuất CSV</span>
+        </button>
+      </div>
+      <div class="control-group">
+        <button class="btn btn-ghost" onclick="window.print()">
+          <i data-lucide="printer" style="width: 16px; height: 16px;"></i>
+          <span>In Báo Cáo</span>
+        </button>
+      </div>
+      <div class="control-group">
+        <button id="btnResetSample" class="btn btn-ghost" onclick="resetWeeklyDataConfirm(this)">
+          <i data-lucide="rotate-ccw" style="width: 16px; height: 16px;"></i>
+          <span>Nạp Mẫu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Account & Sync Bar -->
+  <div class="session-bar">
+    <div class="session-user-info">
+      <i data-lucide="shield-check" style="width: 16px; height: 16px; color: var(--primary);"></i>
+      <span id="currentUserDisplay">Chế độ Xem công khai (Chưa đăng nhập)</span>
+      <span id="currentUserRoleBadge" class="status-badge status-tot">KHÁCH</span>
+      <span id="syncStatusSummary" class="mono-muted">Đồng bộ: Cục bộ</span>
+    </div>
+    <div class="session-actions">
+      <button id="btnSyncNow" class="btn btn-secondary btn-sm" onclick="syncTwoWayGoogleSheets()">
+        <i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i>
+        <span>Đồng bộ 2 chiều</span>
+      </button>
+      <button id="btnChangePass" class="btn btn-ghost btn-sm" style="display: none;" onclick="openChangePasswordModal(false)">
+        <i data-lucide="key" style="width: 14px; height: 14px;"></i>
+        <span>Đổi mật khẩu</span>
+      </button>
+      <button id="btnAuthAction" class="btn btn-primary btn-sm" onclick="openLoginModal()">
+        <i data-lucide="log-in" style="width: 14px; height: 14px;"></i>
+        <span>Đăng nhập</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Status Toast -->
+  <div id="statusNotice" class="carbon-toast">
+    <div style="display: flex; align-items: center; gap: var(--space-sm);">
+      <i data-lucide="info" style="width: 16px; height: 16px; color: var(--primary);"></i>
+      <span id="noticeContent">Công thức tuần: 100 - Điểm trừ + Điểm cộng + ĐTB Sổ đầu bài (làm tròn nguyên). Khiếu nại trong 24 giờ sau chiều Thứ Bảy (Zalo/ĐT Đoàn: 0988964692).</span>
+    </div>
+    <span id="classCountBadge" class="status-badge status-tot" style="font-family: var(--font-label);">15 LỚP</span>
+  </div>
+
+  <!-- KPI Summary Deck -->
+  <section class="kpi-deck" aria-label="Thống kê tổng quan thi đua tuần">
+    <div class="kpi-tile featured">
+      <span class="kpi-label">
+        <i data-lucide="award" style="width: 14px; height: 14px;"></i>
+        Lớp Nhất Toàn Trường
+      </span>
+      <div class="kpi-value" id="kpiTopClass">12A1</div>
+      <div class="kpi-sub" id="kpiTopScore">Điểm: 119 &bull; Nhận cờ thi đua tuần</div>
+    </div>
+    <div class="kpi-tile">
+      <span class="kpi-label">
+        <i data-lucide="bar-chart-2" style="width: 14px; height: 14px;"></i>
+        Điểm TB Toàn Trường
+      </span>
+      <div class="kpi-value" id="kpiAverageScore">102.3</div>
+      <div class="kpi-sub">Điểm chuẩn gốc: 100 điểm/lớp</div>
+    </div>
+    <div class="kpi-tile">
+      <span class="kpi-label">
+        <i data-lucide="alert-circle" style="width: 14px; height: 14px; color: var(--error);"></i>
+        Tổng Lượt Ghi Nhận Tuần
+      </span>
+      <div class="kpi-value" id="kpiTotalViolations">18</div>
+      <div class="kpi-sub" id="kpiTotalDeductions">Tổng trừ: -76đ</div>
+    </div>
+    <div class="kpi-tile warning">
+      <span class="kpi-label">
+        <i data-lucide="shield-alert" style="width: 14px; height: 14px;"></i>
+        Lớp Xếp Chót Tuần
+      </span>
+      <div class="kpi-value" id="kpiBottomClass">12N9</div>
+      <div class="kpi-sub" id="kpiBottomStatus">86đ &bull; Miễn lao động (&ge;70đ)</div>
+    </div>
+  </section>
+
+  <!-- Main Tabs -->
+  <nav class="tabs-nav" role="tablist">
+    <button class="tab-btn active" onclick="switchTab('tab-leaderboard')" role="tab" id="btn-tab-leaderboard">
+      <i data-lucide="trophy" style="width: 16px; height: 16px;"></i>
+      <span>1. Bảng Tổng Hợp &amp; Xếp Hạng</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab-daily')" role="tab" id="btn-tab-daily">
+      <i data-lucide="edit-3" style="width: 16px; height: 16px;"></i>
+      <span>2. Chấm Điểm Sao Đỏ &amp; Nhật Ký</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab-sdb')" role="tab" id="btn-tab-sdb">
+      <i data-lucide="book-open" style="width: 16px; height: 16px;"></i>
+      <span>3. Sổ Đầu Bài (Thang 10)</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab-rules')" role="tab" id="btn-tab-rules">
+      <i data-lucide="file-text" style="width: 16px; height: 16px;"></i>
+      <span>4. Quy Chế, Máy Tính &amp; Khiếu Nại 24h</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab-admin')" role="tab" id="btn-tab-admin">
+      <i data-lucide="settings" style="width: 16px; height: 16px;"></i>
+      <span>5. Quản Trị &amp; Đồng Bộ Sheets</span>
+    </button>
+  </nav>
+
+  <!-- TAB 1: BẢNG TỔNG HỢP & XẾP HẠNG -->
+  <div id="tab-leaderboard" class="tab-pane active" role="tabpanel">
+    <div class="panel-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+        <div>
+          <h2 style="margin: 0; font-size: var(--headline-size); font-family: var(--font-headline); font-weight: 600;">
+            Bảng Tổng Kết &amp; Xếp Loại Thi Đua Tuần
+          </h2>
+          <div style="font-size: 0.85rem; color: var(--on-surface-variant); margin-top: var(--space-xs);">
+            <strong>Công thức:</strong> 100 - Tổng điểm trừ + Tổng điểm cộng + ĐTB Sổ đầu bài (làm tròn nguyên) &bull;
+            <strong>Xếp loại:</strong> Xuất sắc (&ge;105), Tốt (95–104), Khá (80–94), Trung bình (65–79), Yếu (0–64), Điểm âm (&lt;0)
+          </div>
+        </div>
+        <div class="filter-bar" id="leaderboardGradeFilterBar" style="margin-bottom: 0;">
+          <!-- Rendered dynamically based on classes -->
+        </div>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table class="carbon-table" id="leaderboardTable">
+        <thead>
+          <tr>
+            <th style="text-align: center;">Hạng</th>
+            <th>Lớp</th>
+            <th>Khối</th>
+            <th>GVCN</th>
+            <th class="table-num">Gốc</th>
+            <th class="table-num">- Chuyên cần</th>
+            <th class="table-num">- Tác phong</th>
+            <th class="table-num">- Nền nếp/Đoàn</th>
+            <th class="table-num">+ Cộng</th>
+            <th class="table-num">ĐTB SĐB</th>
+            <th class="table-num">Tổng Điểm</th>
+            <th style="text-align: center;">Xếp Loại</th>
+            <th>Chế Độ Thi Đua &amp; Xử Lý</th>
+            <th style="text-align: center;" class="no-print">Phiếu điểm</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboardTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="print-signatures">
+      <div style="text-align: center; width: 45%;">
+        <strong>TM. BAN CHẤP HÀNH ĐOÀN</strong><br>
+        <em>Bí thư Đoàn Trung tâm</em><br><br><br><br>
+        <strong>Nguyễn Đăng Khoa</strong>
+      </div>
+      <div style="text-align: center; width: 45%;">
+        <strong>TRỢ LÝ THANH NIÊN</strong><br>
+        <em>Xác nhận tổng hợp thi đua</em><br><br><br><br>
+        <strong>Hồ Văn Tâm</strong>
+      </div>
+    </div>
+
+    <div class="inline-msg">
+      <strong>Quy định chế độ tuần:</strong> Lớp xếp hạng Nhất nhận cờ thi đua và biểu dương dưới cờ. Lớp xếp hạng chót lao động vệ sinh giờ ra chơi, nhưng <strong>nếu đạt từ 70 điểm trở lên thì được MIỄN LAO ĐỘNG</strong>. Lớp bị điểm âm (&lt;0) lao động công ích theo phân công của BGĐ và Đoàn Trung tâm.
+    </div>
+  </div>
+
+  <!-- TAB 2: CHẤM ĐIỂM SAO ĐỎ & NHẬT KÝ -->
+  <div id="tab-daily" class="tab-pane" role="tabpanel">
+    <div class="two-col-layout">
+      <!-- Form Chấm Điểm -->
+      <div class="panel-box">
+        <h3 class="panel-box-title">
+          <span>Ghi Nhận Lỗi / Điểm Cộng</span>
+          <span class="mono-muted">BIÊN BẢN TRỰC</span>
+        </h3>
+        <form id="recordForm" onsubmit="handleRecordSubmit(event)">
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="field-label" for="formGrade">Khối lớp</label>
+              <select id="formGrade" class="select-input" onchange="handleFormGradeChange(this.value)">
+                <option value="12">Khối 12</option>
+                <option value="11">Khối 11</option>
+                <option value="10">Khối 10</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="formClass">Lớp ghi nhận</label>
+              <select id="formClass" class="select-input"></select>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="formDay">Thứ trong tuần</label>
+              <select id="formDay" class="select-input">
+                <option value="2">Thứ Hai</option>
+                <option value="3">Thứ Ba</option>
+                <option value="4">Thứ Tư</option>
+                <option value="5">Thứ Năm</option>
+                <option value="6">Thứ Sáu</option>
+                <option value="7">Thứ Bảy</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="formSession">Thời điểm / Tiết</label>
+              <select id="formSession" class="select-input">
+                <option value="Đầu giờ / 15 phút">Đầu giờ / SH 15 phút</option>
+                <option value="Chào cờ">Chào cờ / Sinh hoạt dưới cờ</option>
+                <option value="Tiết 1">Tiết 1</option>
+                <option value="Tiết 2">Tiết 2</option>
+                <option value="Ra chơi">Giờ ra chơi</option>
+                <option value="Tiết 3">Tiết 3</option>
+                <option value="Tiết 4">Tiết 4</option>
+                <option value="Tiết 5">Tiết 5</option>
+                <option value="Ra về">Ra về (Khóa cửa, thiết bị)</option>
+                <option value="Hoạt động Đoàn">Hoạt động NGLL / Đoàn</option>
+              </select>
+            </div>
+
+            <div class="form-field form-full">
+              <label class="field-label">Nhóm tiêu chí quy chế</label>
+              <div class="quick-category-pills" id="dailyCategoryPills">
+                <button type="button" class="pill-btn active" onclick="filterRuleCategory('chuyen-can', this)">Chuyên cần</button>
+                <button type="button" class="pill-btn" onclick="filterRuleCategory('tac-phong', this)">Tác phong</button>
+                <button type="button" class="pill-btn" onclick="filterRuleCategory('ne-nep', this)">Nền nếp</button>
+                <button type="button" class="pill-btn" onclick="filterRuleCategory('doan', this)">Công tác Đoàn</button>
+                <button type="button" class="pill-btn" onclick="filterRuleCategory('sdb', this)">Sổ đầu bài</button>
+                <button type="button" class="pill-btn" onclick="filterRuleCategory('sao-do', this)">Sao đỏ</button>
+                <button type="button" class="pill-btn" onclick="filterRuleCategory('diem-cong', this)">Điểm cộng (+)</button>
+              </div>
+              <div class="rule-selector-list" id="ruleListContainer"></div>
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="formCount">Số lượt / Số HS</label>
+              <input type="number" id="formCount" class="number-input" value="1" min="1" max="50" oninput="updateCustomScorePreview()">
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="formCustomPoints">Mức điểm / lượt</label>
+              <input type="number" id="formCustomPoints" class="number-input" value="-3" step="1" oninput="updateCustomScorePreview()">
+            </div>
+            <div class="form-field form-full">
+              <div id="customScorePreview" class="mono-muted">Tổng áp dụng: -3 điểm (1 lượt &times; -3đ)</div>
+            </div>
+            <div class="form-field form-full">
+              <label class="field-label" for="formStudentName">Họ tên học sinh (nếu có)</label>
+              <input type="text" id="formStudentName" class="text-input" placeholder="Ví dụ: Nguyễn Văn A (nhiều em cách dấu phẩy)">
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="formVerifier">Người xác nhận</label>
+              <select id="formVerifier" class="select-input">
+                <option value="Sao đỏ trực">Sao đỏ trực</option>
+                <option value="Sao đỏ tổng">Sao đỏ tổng</option>
+                <option value="GVCN">GVCN</option>
+                <option value="GVBM / Giám thị">GVBM / Giám thị</option>
+                <option value="BCH Đoàn">BCH Đoàn / TLTN</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="formNote">Minh chứng / Ghi chú</label>
+              <input type="text" id="formNote" class="text-input" placeholder="Ảnh TimeMark, biên bản...">
+            </div>
+          </div>
+
+          <div id="recordFormMessage"></div>
+
+          <div style="margin-top: var(--space-md); display: flex; gap: var(--space-sm);">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">
+              <i data-lucide="plus-circle" style="width: 16px; height: 16px;"></i>
+              <span>Ghi Nhận Vào Sổ Trực</span>
+            </button>
+            <button type="button" class="btn btn-ghost" onclick="resetRecordForm()">Làm lại</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Nhật Ký Chấm Điểm (Có Sửa & Xóa + Lưu Vết) -->
+      <div class="panel-box">
+        <div class="panel-box-title">
+          <span>Nhật Ký Chấm Điểm Tuần Này</span>
+          <span id="logCounterBadge" class="status-badge status-tot" style="font-family: var(--font-label);">0 LƯỢT</span>
+        </div>
+
+        <div class="filter-bar">
+          <button class="filter-chip active" id="btnFilterAllLog" onclick="filterLogByClass('ALL', this)">Tất cả lớp</button>
+          <select id="logClassFilter" class="select-input" style="height: 36px;" aria-label="Lọc theo lớp" onchange="filterLogByClass(this.value)">
+            <option value="ALL">-- Tất cả các lớp --</option>
+          </select>
+          <select id="logDayFilter" class="select-input" style="height: 36px;" aria-label="Lọc theo thứ" onchange="filterLogByDay(this.value)">
+            <option value="ALL">Cả tuần (T2–T7)</option>
+            <option value="2">Thứ Hai</option>
+            <option value="3">Thứ Ba</option>
+            <option value="4">Thứ Tư</option>
+            <option value="5">Thứ Năm</option>
+            <option value="6">Thứ Sáu</option>
+            <option value="7">Thứ Bảy</option>
+          </select>
+        </div>
+
+        <div class="table-container" style="max-height: 560px;">
+          <table class="carbon-table" id="logTable">
+            <thead>
+              <tr>
+                <th>Thứ / Tiết</th>
+                <th>Lớp</th>
+                <th>Nội dung vi phạm / Điểm cộng</th>
+                <th class="table-num">Điểm</th>
+                <th>Học sinh / Minh chứng</th>
+                <th>Xác nhận &amp; Vết sửa</th>
+                <th style="text-align: center;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="logTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: SỔ ĐẦU BÀI (THANG ĐIỂM 10) -->
+  <div id="tab-sdb" class="tab-pane" role="tabpanel">
+    <div class="panel-box">
+      <h3 style="margin: 0 0 var(--space-xs) 0; font-family: var(--font-headline); font-size: var(--subhead-size); font-weight: 600;">
+        Quy Định Sổ Đầu Bài Thang Điểm 10 (Năm Học 2026–2027)
+      </h3>
+      <p style="margin: 0; font-size: 0.9rem; color: var(--on-surface-variant);">
+        Áp dụng chấm tiết học theo thang điểm 10 (bỏ xếp loại A/B/C/D cũ). Cuối tuần lấy <strong>Điểm trung bình cộng (ĐTB)</strong> của các tiết học trong tuần, làm tròn đến phần nguyên và cộng trực tiếp vào tổng điểm thi đua tuần. Tiết học không đưa SĐB cho GVBM ký và cho điểm bị tính 0đ tiết đó; nếu không nộp SĐB cuối tuần, ĐTB SĐB = 0đ.
+      </p>
+    </div>
+
+    <div class="panel-box">
+      <div class="panel-box-title">
+        <span>Bảng Điểm Trung Bình Sổ Đầu Bài Tuần</span>
+        <span class="mono-muted">Thang 0–10 &bull; Làm tròn nguyên</span>
+      </div>
+      <div class="table-container">
+        <table class="carbon-table" id="sdbTable">
+          <thead>
+            <tr>
+              <th>Lớp</th>
+              <th>Khối</th>
+              <th>GVCN</th>
+              <th>Tình trạng nộp SĐB</th>
+              <th class="table-num">ĐTB Tiết học (0–10)</th>
+              <th class="table-num">Điểm SĐB cộng tuần</th>
+              <th>Số tiết 0đ</th>
+              <th>Ghi chú GVBM / Ban thi đua</th>
+              <th style="text-align: center;">Lưu</th>
+            </tr>
+          </thead>
+          <tbody id="sdbTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: TRA CỨU QUY CHẾ, MÁY TÍNH & KHIẾU NẠI 24H -->
+  <div id="tab-rules" class="tab-pane" role="tabpanel">
+    <div class="equal-two-col">
+      <div>
+        <div class="panel-box">
+          <div class="panel-box-title">
+            <span>I. Danh Mục Quy Chế &amp; Thang Điểm Hiện Hành</span>
+            <span class="mono-muted" id="rulesCountLabel">ĐỒNG BỘ QUẢN TRỊ</span>
+          </div>
+          <div id="dynamicRulesView">
+            <!-- Dynamically rendered from appState.rules -->
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel-box">
+          <h3 class="panel-box-title">
+            <span>II. Máy Tính Nhanh Lỗi Hoạt Động Đoàn</span>
+            <span class="mono-muted">10 &times; (Y / X)</span>
+          </h3>
+          <p style="margin: 0 0 var(--space-sm) 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+            Áp dụng khi Chi đoàn tham gia hoạt động Đoàn / NGLL thiếu số lượng phân công. Kết quả làm tròn đến phần nguyên, tối đa trừ 10 điểm.
+          </p>
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="field-label" for="calcX">Số lượng phân công (X)</label>
+              <input type="number" id="calcX" class="number-input" value="10" min="1" oninput="calculateMissingPenalty()">
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="calcY">Số lượng vắng (Y)</label>
+              <input type="number" id="calcY" class="number-input" value="2" min="0" oninput="calculateMissingPenalty()">
+            </div>
+          </div>
+          <div style="margin-top: var(--space-md); padding: var(--space-sm) var(--space-md); background: var(--surface-container-high); display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <span style="font-weight: 500;">Điểm trừ áp dụng vào tuần:</span>
+            <span id="calcResult" style="font-family: var(--font-label); font-weight: 700; color: var(--error); font-size: 1.1rem;">-2 điểm (Vắng 2/10 người)</span>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <h3 class="panel-box-title">III. Quy Trình Khiếu Nại 24 Giờ &amp; Chốt Điểm</h3>
+          <div style="font-size: 0.9rem; line-height: 1.65;">
+            <p style="margin: 0 0 var(--space-xs) 0;">&bull; <strong>Thời điểm công bố:</strong> Chiều Thứ Bảy hàng tuần.</p>
+            <p style="margin: 0 0 var(--space-xs) 0;">&bull; <strong>Thời hạn phản hồi:</strong> Lớp trưởng và GVCN kiểm tra phiếu điểm chi tiết, gửi minh chứng khiếu nại trong vòng <strong>24 giờ</strong> kể từ lúc công bố.</p>
+            <p style="margin: 0 0 var(--space-sm) 0;">&bull; <strong>Chốt bảng điểm:</strong> Sau 24 giờ, hệ thống chốt bảng điểm thi đua tuần để xếp hạng trao cờ thi đua và phân công lao động.</p>
+            <div class="inline-msg" style="border-left-color: var(--primary); background: var(--primary-container); color: var(--on-primary-container);">
+              <strong>Đầu mối tiếp nhận khiếu nại:</strong><br>
+              Bí thư Đoàn: <strong>Nguyễn Đăng Khoa</strong> (ĐT: 0369092341)<br>
+              Trợ lý Thanh niên chính: <strong>Hồ Văn Tâm</strong> (ĐT: 0865932717)<br>
+              Zalo / Hotline giải quyết trực tiếp: <strong>0988964692</strong> (Cô Nguyễn Thị Mai Hương)
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <h3 class="panel-box-title">IV. Thang Xếp Loại Thi Đua Tuần</h3>
+          <table class="rule-table-compact">
+            <thead>
+              <tr><th>Mức Điểm Tuần</th><th>Xếp Loại</th><th>Ghi Chú Quy Chế</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono-muted">&ge; 105 điểm</td><td><span class="status-badge status-xuat-sac">Xuất sắc</span></td><td>Đủ điều kiện xét Nhất tuần &amp; khen thưởng</td></tr>
+              <tr><td class="mono-muted">95 – 104 điểm</td><td><span class="status-badge status-tot">Tốt</span></td><td>Hoàn thành tốt nền nếp thi đua</td></tr>
+              <tr><td class="mono-muted">80 – 94 điểm</td><td><span class="status-badge status-kha">Khá</span></td><td>Đạt chuẩn, cần hạn chế lỗi vặt</td></tr>
+              <tr><td class="mono-muted">65 – 79 điểm</td><td><span class="status-badge status-trung-binh">Trung bình</span></td><td>Hạng chót nếu &ge;70đ vẫn được miễn lao động</td></tr>
+              <tr><td class="mono-muted">0 – 64 điểm</td><td><span class="status-badge status-yeu">Yếu</span></td><td>Hạng chót dưới 70đ phải lao động giờ ra chơi</td></tr>
+              <tr><td class="mono-muted">&lt; 0 điểm</td><td><span class="status-badge status-am">Điểm âm</span></td><td>Lao động công ích theo phân công BGĐ &amp; Đoàn</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: QUẢN TRỊ HỆ THỐNG & ĐỒNG BỘ GOOGLE SHEETS -->
+  <div id="tab-admin" class="tab-pane" role="tabpanel">
+    <div id="adminAccessBanner"></div>
+
+    <div class="subtabs-nav">
+      <button class="subtab-btn active" id="subbtn-classes" onclick="switchAdminSubtab('subtab-classes', this)">1. Lớp học &amp; GVCN</button>
+      <button class="subtab-btn" id="subbtn-rules" onclick="switchAdminSubtab('subtab-rules', this)">2. Quy chế &amp; Mức điểm</button>
+      <button class="subtab-btn" id="subbtn-accounts" onclick="switchAdminSubtab('subtab-accounts', this)">3. Tài khoản (35+ TK)</button>
+      <button class="subtab-btn" id="subbtn-sync" onclick="switchAdminSubtab('subtab-sync', this)">4. Đồng bộ Google Sheets &amp; Code.gs</button>
+      <button class="subtab-btn" id="subbtn-audit" onclick="switchAdminSubtab('subtab-audit', this)">5. Nhật ký vết chỉnh sửa</button>
+    </div>
+
+    <!-- Subtab 1: Quản lý Lớp học & GVCN -->
+    <div id="subtab-classes" class="subtab-pane active">
+      <div class="two-col-layout">
+        <div class="panel-box">
+          <h3 class="panel-box-title">
+            <span id="classFormTitle">Thêm Lớp Học Mới</span>
+            <span class="mono-muted">TỰ ĐỘNG SINH TK GVCN + SAO ĐỎ</span>
+          </h3>
+          <form id="classManageForm" onsubmit="handleClassSave(event)">
+            <input type="hidden" id="editClassOldName" value="">
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="field-label" for="manageClassGrade">Khối</label>
+                <select id="manageClassGrade" class="select-input">
+                  <option value="10">Khối 10</option>
+                  <option value="11">Khối 11</option>
+                  <option value="12">Khối 12</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="manageClassName">Tên lớp</label>
+                <input type="text" id="manageClassName" class="text-input" placeholder="VD: 10A5" required>
+              </div>
+              <div class="form-field form-full">
+                <label class="field-label" for="manageClassGvcn">Họ tên Giáo viên chủ nhiệm (GVCN)</label>
+                <input type="text" id="manageClassGvcn" class="text-input" placeholder="VD: Nguyễn Văn An" required>
+              </div>
+            </div>
+            <div id="classFormMessage"></div>
+            <div style="margin-top: var(--space-md); display: flex; gap: var(--space-sm);">
+              <button type="submit" class="btn btn-primary" style="flex: 1;">
+                <i data-lucide="save" style="width: 16px; height: 16px;"></i>
+                <span id="classFormSubmitText">Thêm Lớp &amp; Tạo Tài Khoản</span>
+              </button>
+              <button type="button" class="btn btn-ghost" onclick="resetClassManageForm()">Hủy</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-box-title">
+            <span>Danh Sách Lớp Học &amp; GVCN Hiện Có</span>
+            <span id="adminClassTotalBadge" class="status-badge status-tot">15 LỚP</span>
+          </div>
+          <div class="table-container" style="max-height: 480px;">
+            <table class="carbon-table">
+              <thead>
+                <tr>
+                  <th>Lớp</th>
+                  <th>Khối</th>
+                  <th>Giáo viên chủ nhiệm</th>
+                  <th>TK GVCN / Sao Đỏ</th>
+                  <th style="text-align: center;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="adminClassTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtab 2: Quản lý Quy chế & Mức điểm -->
+    <div id="subtab-rules" class="subtab-pane">
+      <div class="two-col-layout">
+        <div class="panel-box">
+          <h3 class="panel-box-title">
+            <span id="ruleFormTitle">Thêm Điều Khoản Quy Chế Mới</span>
+            <span class="mono-muted">ÁP DỤNG NGAY LẬP TỨC</span>
+          </h3>
+          <form id="ruleManageForm" onsubmit="handleRuleSave(event)">
+            <input type="hidden" id="editRuleId" value="">
+            <div class="form-grid">
+              <div class="form-field form-full">
+                <label class="field-label" for="manageRuleCat">Nhóm tiêu chí</label>
+                <select id="manageRuleCat" class="select-input">
+                  <option value="chuyen-can">1. Chuyên cần</option>
+                  <option value="tac-phong">2. Tác phong</option>
+                  <option value="ne-nep">3. Nền nếp lớp</option>
+                  <option value="doan">4. Công tác Đoàn</option>
+                  <option value="sdb">5. Sổ đầu bài</option>
+                  <option value="sao-do">6. Sao đỏ vi phạm</option>
+                  <option value="diem-cong">7. Điểm cộng (+)</option>
+                </select>
+              </div>
+              <div class="form-field form-full">
+                <label class="field-label" for="manageRuleName">Tên nội dung quy chế</label>
+                <input type="text" id="manageRuleName" class="text-input" placeholder="Nhập mô tả lỗi hoặc nội dung cộng điểm" required>
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="manageRulePts">Mức điểm (âm = trừ, dương = cộng)</label>
+                <input type="number" id="manageRulePts" class="number-input" value="-5" step="1" required>
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="manageRuleVerifier">Người xác nhận mặc định</label>
+                <select id="manageRuleVerifier" class="select-input">
+                  <option value="Sao đỏ trực">Sao đỏ trực</option>
+                  <option value="Sao đỏ tổng">Sao đỏ tổng</option>
+                  <option value="GVCN">GVCN</option>
+                  <option value="GVBM / Giám thị">GVBM / Giám thị</option>
+                  <option value="BCH Đoàn">BCH Đoàn</option>
+                </select>
+              </div>
+              <div class="form-field form-full">
+                <label class="field-label" for="manageRuleNote">Ghi chú hướng dẫn áp dụng</label>
+                <input type="text" id="manageRuleNote" class="text-input" placeholder="Điều kiện miễn trừ, xử lý kèm theo...">
+              </div>
+            </div>
+            <div id="ruleFormMessage"></div>
+            <div style="margin-top: var(--space-md); display: flex; gap: var(--space-sm);">
+              <button type="submit" class="btn btn-primary" style="flex: 1;">
+                <i data-lucide="save" style="width: 16px; height: 16px;"></i>
+                <span id="ruleFormSubmitText">Lưu Quy Chế</span>
+              </button>
+              <button type="button" class="btn btn-ghost" onclick="resetRuleManageForm()">Hủy</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-box-title">
+            <span>Danh Sách Điều Khoản Quy Chế</span>
+            <span id="adminRuleTotalBadge" class="status-badge status-tot">0 ĐIỀU KHOẢN</span>
+          </div>
+          <div class="filter-bar">
+            <select id="adminRuleFilterCat" class="select-input" style="height: 36px;" aria-label="Lọc nhóm quy chế" onchange="renderAdminRulesTable()">
+              <option value="ALL">Tất cả nhóm quy chế</option>
+              <option value="chuyen-can">Chuyên cần</option>
+              <option value="tac-phong">Tác phong</option>
+              <option value="ne-nep">Nền nếp</option>
+              <option value="doan">Công tác Đoàn</option>
+              <option value="sdb">Sổ đầu bài</option>
+              <option value="sao-do">Sao đỏ</option>
+              <option value="diem-cong">Điểm cộng (+)</option>
+            </select>
+          </div>
+          <div class="table-container" style="max-height: 480px;">
+            <table class="carbon-table">
+              <thead>
+                <tr>
+                  <th>Nhóm</th>
+                  <th>Nội dung điều khoản &amp; Ghi chú</th>
+                  <th class="table-num">Điểm</th>
+                  <th style="text-align: center;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="adminRuleTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtab 3: Quản lý 35+ Tài khoản phân quyền -->
+    <div id="subtab-accounts" class="subtab-pane">
+      <div class="panel-box">
+        <div class="panel-box-title">
+          <span>Quản Lý Hệ Thống Tài Khoản Phân Quyền</span>
+          <span id="adminAccountCountBadge" class="status-badge status-tot">35 TÀI KHOẢN</span>
+        </div>
+        <div class="filter-bar">
+          <select id="accountRoleFilter" class="select-input" style="height: 36px;" aria-label="Lọc vai trò tài khoản" onchange="renderAccountsTable()">
+            <option value="ALL">Tất cả vai trò</option>
+            <option value="admin">Admin (TLTN chính)</option>
+            <option value="manager">Quản lý (Bí thư Đoàn)</option>
+            <option value="tltn">Trợ lý Thanh niên</option>
+            <option value="gvbm">Giám thị / GVBM</option>
+            <option value="gvcn">GVCN (15 lớp)</option>
+            <option value="saodo">Sao Đỏ (15 lớp)</option>
+          </select>
+          <input type="text" id="accountSearchInput" class="text-input" style="height: 36px; min-width: 240px;" placeholder="Tìm tên, username hoặc lớp..." oninput="renderAccountsTable()">
+        </div>
+        <div id="accountActionMessage"></div>
+        <div class="table-container" style="max-height: 520px;">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th>Username / SĐT</th>
+                <th>Họ và Tên</th>
+                <th>Vai trò</th>
+                <th>Lớp phụ trách</th>
+                <th>Trạng thái</th>
+                <th>Mật khẩu lần đầu</th>
+                <th style="text-align: center;">Quản lý TK</th>
+              </tr>
+            </thead>
+            <tbody id="adminAccountsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtab 4: Đồng bộ hai chiều Google Sheets & Code.gs -->
+    <div id="subtab-sync" class="subtab-pane">
+      <div class="equal-two-col">
+        <div class="panel-box">
+          <h3 class="panel-box-title">
+            <span>Cấu Hình Đồng Bộ Hai Chiều (Pull-Before-Push)</span>
+            <span class="mono-muted">CHỐNG GHI ĐÈ</span>
+          </h3>
+          <div class="form-field">
+            <label class="field-label" for="gasUrlInput">URL Web App Google Apps Script (GAS)</label>
+            <input type="text" id="gasUrlInput" class="text-input" placeholder="Dán URL Web App đã triển khai (script.google.com/macros/s/.../exec)">
+          </div>
+          <div style="margin-top: var(--space-sm); display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+            <button class="btn btn-primary" onclick="saveGasUrlConfig()">
+              <i data-lucide="save" style="width: 16px; height: 16px;"></i>
+              <span>Lưu URL Cấu Hình</span>
+            </button>
+            <button class="btn btn-secondary" onclick="syncTwoWayGoogleSheets()">
+              <i data-lucide="refresh-cw" style="width: 16px; height: 16px;"></i>
+              <span>Chạy Pull-Before-Push Ngay</span>
+            </button>
+          </div>
+          <div id="syncDetailMessage" class="inline-msg" style="margin-top: var(--space-md);">
+            Cơ chế Pull-Before-Push: (1) Kéo toàn bộ dữ liệu từ Google Sheets về máy, (2) Gộp thông minh theo từng <code>id</code> và dấu thời gian <code>updatedAt</code> + danh sách xóa <code>deletedRecordIds</code> để giữ nguyên ghi nhận từ các Sao Đỏ khác, (3) Đẩy trạng thái hợp nhất lên Sheets cùng khóa <code>LockService</code>.
+          </div>
+          <div class="panel-box" style="margin-top: var(--space-md); margin-bottom: 0;">
+            <div style="font-weight: 600; margin-bottom: var(--space-xs);">Lịch sử đồng bộ phiên hiện tại</div>
+            <div id="syncLogList" class="mono-muted" style="line-height: 1.6;">Chưa thực hiện đồng bộ từ xa.</div>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-box-title">
+            <span>Mã Chuẩn Google Apps Script (Code.gs)</span>
+            <button class="btn btn-ghost btn-sm" onclick="copyGasCode(this)">
+              <i data-lucide="copy" style="width: 14px; height: 14px;"></i>
+              <span>Sao chép Code.gs</span>
+            </button>
+          </div>
+          <p style="margin: 0 0 var(--space-sm) 0; font-size: 0.85rem; color: var(--on-surface-variant);">
+            Dán mã sau vào Trình chỉnh sửa Apps Script của Google Sheet, triển khai dưới dạng <strong>Ứng dụng web (Web App)</strong> &bull; Thực thi với tư cách: <strong>Tôi</strong> &bull; Ai có quyền truy cập: <strong>Bất kỳ ai</strong>. Mã sử dụng <code>LockService</code> và ghi đủ 8 cột nhật ký vào sheet <code>NhatKyChamDiem</code>.
+          </p>
+          <pre class="code-block" id="gasCodePreview"></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtab 5: Nhật ký vết chỉnh sửa -->
+    <div id="subtab-audit" class="subtab-pane">
+      <div class="panel-box">
+        <div class="panel-box-title">
+          <span>Nhật Ký Vết Chỉnh Sửa &amp; Thao Tác Hệ Thống</span>
+          <span id="auditTotalBadge" class="status-badge status-tot">0 VẾT</span>
+        </div>
+        <div class="table-container" style="max-height: 520px;">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Tài khoản thực hiện</th>
+                <th>Hành động</th>
+                <th>Đối tượng</th>
+                <th>Chi tiết thay đổi</th>
+              </tr>
+            </thead>
+            <tbody id="auditLogTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PHIẾU ĐIỂM CHI TIẾT TỪNG LỚP -->
+<div id="classDetailModal" class="modal-backdrop" onclick="handleBackdropClick(event, 'classDetailModal')">
+  <div class="modal-window">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title" id="modalClassTitle">Phiếu Điểm Thi Đua Lớp</h3>
+        <div class="mono-muted" id="modalClassSub">KHỐI &bull; GVCN</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('classDetailModal')" aria-label="Đóng">
+        <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+      </button>
+    </div>
+    <div class="modal-body" id="modalClassBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('classDetailModal')">Đóng</button>
+      <button class="btn btn-primary" onclick="window.print()">
+        <i data-lucide="printer" style="width: 14px; height: 14px;"></i>
+        <span>In Phiếu Điểm</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CHỈNH SỬA BẢN GHI NHẬT KÝ -->
+<div id="editRecordModal" class="modal-backdrop" onclick="handleBackdropClick(event, 'editRecordModal')">
+  <div class="modal-window">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title">Chỉnh Sửa Bản Ghi Chấm Điểm</h3>
+        <div class="mono-muted" id="editRecordMeta">Lưu vết chỉnh sửa &amp; tự động tính lại bảng xếp hạng</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('editRecordModal')" aria-label="Đóng">
+        <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+      </button>
+    </div>
+    <form id="editRecordForm" onsubmit="handleEditRecordSubmit(event)">
+      <div class="modal-body">
+        <input type="hidden" id="editRecId">
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="field-label" for="editRecClass">Lớp</label>
+            <select id="editRecClass" class="select-input"></select>
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="editRecDay">Thứ trong tuần</label>
+            <select id="editRecDay" class="select-input">
+              <option value="2">Thứ Hai</option>
+              <option value="3">Thứ Ba</option>
+              <option value="4">Thứ Tư</option>
+              <option value="5">Thứ Năm</option>
+              <option value="6">Thứ Sáu</option>
+              <option value="7">Thứ Bảy</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="editRecSession">Thời điểm / Tiết</label>
+            <select id="editRecSession" class="select-input">
+              <option value="Đầu giờ / 15 phút">Đầu giờ / SH 15 phút</option>
+              <option value="Chào cờ">Chào cờ / Sinh hoạt dưới cờ</option>
+              <option value="Tiết 1">Tiết 1</option>
+              <option value="Tiết 2">Tiết 2</option>
+              <option value="Ra chơi">Giờ ra chơi</option>
+              <option value="Tiết 3">Tiết 3</option>
+              <option value="Tiết 4">Tiết 4</option>
+              <option value="Tiết 5">Tiết 5</option>
+              <option value="Ra về">Ra về (Khóa cửa, thiết bị)</option>
+              <option value="Hoạt động Đoàn">Hoạt động NGLL / Đoàn</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="editRecRuleSelect">Chọn nhanh từ Quy chế</label>
+            <select id="editRecRuleSelect" class="select-input" onchange="applyRuleToEditRecord(this.value)"></select>
+          </div>
+          <div class="form-field form-full">
+            <label class="field-label" for="editRecTitle">Nội dung vi phạm / Điểm cộng</label>
+            <input type="text" id="editRecTitle" class="text-input" required>
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="editRecCategory">Nhóm tiêu chí</label>
+            <select id="editRecCategory" class="select-input">
+              <option value="chuyen-can">Chuyên cần</option>
+              <option value="tac-phong">Tác phong</option>
+              <option value="ne-nep">Nền nếp</option>
+              <option value="doan">Công tác Đoàn</option>
+              <option value="sdb">Sổ đầu bài</option>
+              <option value="sao-do">Sao đỏ</option>
+              <option value="diem-cong">Điểm cộng</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="editRecVerifier">Người xác nhận</label>
+            <select id="editRecVerifier" class="select-input">
+              <option value="Sao đỏ trực">Sao đỏ trực</option>
+              <option value="Sao đỏ tổng">Sao đỏ tổng</option>
+              <option value="GVCN">GVCN</option>
+              <option value="GVBM / Giám thị">GVBM / Giám thị</option>
+              <option value="BCH Đoàn">BCH Đoàn / TLTN</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="editRecPts">Mức điểm / lượt</label>
+            <input type="number" id="editRecPts" class="number-input" step="1" required>
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="editRecCount">Số lượt / Số HS</label>
+            <input type="number" id="editRecCount" class="number-input" min="1" max="50" required>
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="editRecStudent">Tên học sinh</label>
+            <input type="text" id="editRecStudent" class="text-input">
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="editRecNote">Minh chứng / Ghi chú</label>
+            <input type="text" id="editRecNote" class="text-input">
+          </div>
+        </div>
+        <div id="editRecordMessage"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('editRecordModal')">Hủy</button>
+        <button type="submit" class="btn btn-primary">
+          <i data-lucide="save" style="width: 14px; height: 14px;"></i>
+          <span>Lưu Thay Đổi &amp; Tính Lại Điểm</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: ĐĂNG NHẬP HỆ THỐNG -->
+<div id="loginModal" class="modal-backdrop" onclick="handleBackdropClick(event, 'loginModal')">
+  <div class="modal-window narrow">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title">Đăng Nhập Hệ Thống</h3>
+        <div class="mono-muted">HỖ TRỢ 35 TÀI KHOẢN PHÂN QUYỀN &bull; USERNAME HOẶC SĐT</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('loginModal')" aria-label="Đóng">
+        <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+      </button>
+    </div>
+    <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+      <div class="modal-body">
+        <div class="form-field" style="margin-bottom: var(--space-sm);">
+          <label class="field-label" for="loginUsername">Tên đăng nhập hoặc Số điện thoại</label>
+          <input type="text" id="loginUsername" class="text-input" placeholder="VD: hovantam, 0865932717, saodo_12a1..." required>
+        </div>
+        <div class="form-field" style="margin-bottom: var(--space-sm);">
+          <label class="field-label" for="loginPassword">Mật khẩu</label>
+          <input type="password" id="loginPassword" class="text-input" placeholder="Nhập mật khẩu" required>
+        </div>
+        <div id="loginMessage"></div>
+        <div class="panel-box" style="margin-top: var(--space-md); margin-bottom: 0;">
+          <div class="field-label" style="margin-bottom: var(--space-xs);">Điền nhanh tài khoản kiểm thử theo vai trò</div>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs);">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="prefillLogin('hovantam', 'tam2026')">Admin: Hồ Văn Tâm</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="prefillLogin('nguyendangkhoa', 'doan2026')">Bí thư: Nguyễn Đăng Khoa</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="prefillLogin('gv_bomon', 'bomon123')">GVBM / Giám thị</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="prefillLogin('gvcn_12a1', 'gvcn123')">GVCN 12A1</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="prefillLogin('saodo_12a1', 'saodo123')">Sao Đỏ 12A1</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('loginModal')">Đóng</button>
+        <button type="submit" class="btn btn-primary">Đăng Nhập</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: ĐỔI MẬT KHẨU (BẮT BUỘC LẦN ĐẦU HOẶC TỰ NGUYỆN) -->
+<div id="changePasswordModal" class="modal-backdrop">
+  <div class="modal-window narrow">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title" id="changePassTitle">Đổi Mật Khẩu Tài Khoản</h3>
+        <div class="mono-muted" id="changePassSubtitle">BẢO MẬT TÀI KHOẢN</div>
+      </div>
+      <button id="btnCloseChangePass" class="btn btn-ghost btn-sm" onclick="closeModal('changePasswordModal')" aria-label="Đóng">
+        <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+      </button>
+    </div>
+    <form id="changePasswordForm" onsubmit="handleChangePasswordSubmit(event)">
+      <div class="modal-body">
+        <div id="forcePasswordNotice" class="inline-msg warning" style="margin-top: 0; margin-bottom: var(--space-md); display: none;">
+          Đây là lần đăng nhập đầu tiên (hoặc sau khi được Admin reset). Vui lòng đặt mật khẩu mới khác mật khẩu khởi tạo để tiếp tục sử dụng hệ thống.
+        </div>
+        <div class="form-field" style="margin-bottom: var(--space-sm);">
+          <label class="field-label" for="newPassInput">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+          <input type="password" id="newPassInput" class="text-input" minlength="6" required>
+        </div>
+        <div class="form-field">
+          <label class="field-label" for="confirmNewPassInput">Xác nhận mật khẩu mới</label>
+          <input type="password" id="confirmNewPassInput" class="text-input" minlength="6" required>
+        </div>
+        <div id="changePassMessage"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCancelChangePass" type="button" class="btn btn-ghost" onclick="closeModal('changePasswordModal')">Hủy</button>
+        <button type="submit" class="btn btn-primary">Cập Nhật Mật Khẩu</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<api-shim></api-shim>
+<script>
+/* --- CAU HINH MAC DINH --- */
+const DEFAULT_GAS_URL = `https://script.google.com/macros/s/AKfycbyxgxQ0yycPVL6Md2hZrE6S2KDtaHGT0mlg1xxl0AyxjabiUVWUAvEDQggaz-5u_Pf5/exec`; // Dan URL Web App Google Apps Script da trien khai tai day
+
+const CATEGORY_LABELS = {
+  'chuyen-can': `1. Chuyên cần`,
+  'tac-phong': `2. Tác phong`,
+  'ne-nep': `3. Nền nếp lớp`,
+  'doan': `4. Công tác Đoàn`,
+  'sdb': `5. Sổ đầu bài`,
+  'sao-do': `6. Sao đỏ vi phạm`,
+  'diem-cong': `7. Điểm cộng (+)`
+};
+
+const ROLE_LABELS = {
+  admin: `Admin (TLTN chính)`,
+  manager: `Quản lý (Bí thư Đoàn)`,
+  tltn: `Trợ lý Thanh niên`,
+  gvbm: `Giám thị / GVBM`,
+  gvcn: `Giáo viên chủ nhiệm`,
+  saodo: `Sao Đỏ lớp`
+};
+
+const DEFAULT_CLASSES_SEED = [
+  { name: `10A1`, grade: `10`, gvcn: `Đỗ Nguyễn Như Ngọc` },
+  { name: `10A2`, grade: `10`, gvcn: `Bùi Văn Nguyện` },
+  { name: `10A3`, grade: `10`, gvcn: `Phạm Thị Quang` },
+  { name: `10A4`, grade: `10`, gvcn: `Nguyễn Thị Mai Hương` },
+  { name: `11A1`, grade: `11`, gvcn: `Nguyễn Thị Lương` },
+  { name: `11A2`, grade: `11`, gvcn: `Phạm Trần Đức Long` },
+  { name: `11A3`, grade: `11`, gvcn: `Lê Thị Phương` },
+  { name: `12A1`, grade: `12`, gvcn: `Quách Xuân Thủy` },
+  { name: `12A2`, grade: `12`, gvcn: `Trần Thị Thuần` },
+  { name: `12A3`, grade: `12`, gvcn: `Phan Thị Thanh Minh` },
+  { name: `12A4`, grade: `12`, gvcn: `Tống Thị Thu Hằng` },
+  { name: `12A5`, grade: `12`, gvcn: `Trần Thị Huyền` },
+  { name: `12N7`, grade: `12`, gvcn: `Bùi Thị Hiền` },
+  { name: `12N8`, grade: `12`, gvcn: `Đỗ Thị Hương` },
+  { name: `12N9`, grade: `12`, gvcn: `Bùi Thị Thơm` }
+];
+
+const DEFAULT_RULES_SEED = [
+  { id: `cc-1`, cat: `chuyen-can`, name: `Vắng có phép lý do chính đáng có xác nhận GV`, pts: -3, defaultVerifier: `GVCN`, note: `` },
+  { id: `cc-2`, cat: `chuyen-can`, name: `Vắng có phép diện miễn trừ (giấy viện, triệu tập Đoàn, tang lễ thân nhân không quá 1 ngày)`, pts: 0, defaultVerifier: `GVCN`, note: `Miễn trừ` },
+  { id: `cc-3`, cat: `chuyen-can`, name: `Vắng không phép`, pts: -10, defaultVerifier: `Sao đỏ trực`, note: `` },
+  { id: `cc-4`, cat: `chuyen-can`, name: `Đi học trễ (tai nạn xe cộ có xác nhận GVCN không trừ)`, pts: -2, defaultVerifier: `Sao đỏ trực`, note: `` },
+  { id: `cc-5`, cat: `chuyen-can`, name: `Đi trễ 2 tiết đầu (tính vắng học có phép)`, pts: -3, defaultVerifier: `Sao đỏ trực`, note: `` },
+  { id: `cc-6`, cat: `chuyen-can`, name: `Cúp tiết học (GVBM ghi sổ đầu bài)`, pts: -10, defaultVerifier: `GVBM / Giám thị`, note: `` },
+  { id: `cc-7`, cat: `chuyen-can`, name: `Không tham gia HĐ tập thể, chào cờ, HĐTN, NGLL`, pts: -10, defaultVerifier: `Sao đỏ tổng`, note: `` },
+  { id: `cc-8`, cat: `chuyen-can`, name: `Không SH 15 phút đầu giờ không lý do (ngồi căn tin)`, pts: -10, defaultVerifier: `Sao đỏ tổng`, note: `` },
+  { id: `cc-9`, cat: `chuyen-can`, name: `Thiếu số lượng HĐ Đoàn: 10 x (Y/X), làm tròn nguyên (tối đa -10đ)`, pts: -5, defaultVerifier: `BCH Đoàn`, note: `Dùng máy tính nhanh để tính chính xác` },
+
+  { id: `tp-1`, cat: `tac-phong`, name: `Đồng phục sai quy định (crocs, dép lê, không sơ vin, thiếu phù hiệu, áo khoác...)`, pts: -3, defaultVerifier: `Sao đỏ trực`, note: `` },
+  { id: `tp-2`, cat: `tac-phong`, name: `Mặc quần jean, quần rách xước`, pts: -10, defaultVerifier: `Sao đỏ trực`, note: `` },
+  { id: `tp-3`, cat: `tac-phong`, name: `Đi chân không (mọi trường hợp di chuyển hoặc ngồi lớp)`, pts: -3, defaultVerifier: `Sao đỏ trực`, note: `` },
+  { id: `tp-4`, cat: `tac-phong`, name: `Nhuộm tóc màu khác đen, tóc đổi sáng dưới nắng, tóc nối light`, pts: -10, defaultVerifier: `Sao đỏ trực`, note: `` },
+  { id: `tp-5`, cat: `tac-phong`, name: `Trang điểm không phù hợp, móng tay dài/nhọn/sặc sỡ`, pts: -3, defaultVerifier: `Sao đỏ trực`, note: `` },
+  { id: `tp-6`, cat: `tac-phong`, name: `Đeo khuyên (miệng, mũi, lưỡi; nữ >1 khuyên/bên; nam đeo khuyên tai)`, pts: -5, defaultVerifier: `Sao đỏ trực`, note: `` },
+  { id: `tp-7`, cat: `tac-phong`, name: `Sử dụng điện thoại trái quy định (để bàn, túi quần, cầm giờ chào cờ/lễ)`, pts: -5, defaultVerifier: `Sao đỏ trực`, note: `` },
+  { id: `tp-8`, cat: `tac-phong`, name: `Mua bán, đặt hàng trong giờ học & NGLL (kể cả đặt ra chơi nhận giờ học)`, pts: -10, defaultVerifier: `Sao đỏ tổng`, note: `` },
+  { id: `tp-9`, cat: `tac-phong`, name: `Hút thuốc lá, thuốc lá điện tử (thu nộp BGĐ, xử lý pháp luật)`, pts: -20, defaultVerifier: `Sao đỏ tổng`, note: `Nghiêm trọng` },
+  { id: `tp-10`, cat: `tac-phong`, name: `Hành động khiếm nhã, chống đối Sao đỏ, đánh nhau, vô lễ, chửi tục, gian tên`, pts: -10, defaultVerifier: `Sao đỏ trực`, note: `` },
+
+  { id: `nn-1`, cat: `ne-nep`, name: `Không trực chào cờ, không thực hiện chuyên đề cờ (làm lại tuần sau)`, pts: -10, defaultVerifier: `BCH Đoàn`, note: `` },
+  { id: `nn-2`, cat: `ne-nep`, name: `Chậm SH dưới cờ, còn để ghế ở sân sau giờ chào cờ (quá 10 phút)`, pts: -5, defaultVerifier: `Sao đỏ tổng`, note: `` },
+  { id: `nn-3`, cat: `ne-nep`, name: `Lớp ồn ào, mất trật tự ảnh hưởng lớp khác, đùa giỡn, ra khỏi lớp`, pts: -5, defaultVerifier: `Sao đỏ trực`, note: `` },
+  { id: `nn-4`, cat: `ne-nep`, name: `Không làm vệ sinh lớp, vệ sinh không đạt (thùng rác không trống 10p, thiếu ảnh TimeMark)`, pts: -10, defaultVerifier: `Sao đỏ tổng`, note: `` },
+  { id: `nn-5`, cat: `ne-nep`, name: `Không khóa cửa, không tắt quạt, đèn, tivi khi ra về hoặc xuống sân`, pts: -5, defaultVerifier: `Sao đỏ trực`, note: `` },
+
+  { id: `do-1`, cat: `doan`, name: `Chi đoàn không hoàn thành nhiệm vụ theo kế hoạch Đoàn Trung tâm`, pts: -10, defaultVerifier: `BCH Đoàn`, note: `` },
+  { id: `do-2`, cat: `doan`, name: `Nộp danh sách, biên bản, minh chứng trễ hạn`, pts: -3, defaultVerifier: `BCH Đoàn`, note: `-2đ đến -5đ` },
+
+  { id: `sdb-1`, cat: `sdb`, name: `Không nộp sổ đầu bài cuối tuần (ĐTB SĐB = 0đ)`, pts: -10, defaultVerifier: `BCH Đoàn`, note: `` },
+  { id: `sdb-2`, cat: `sdb`, name: `Tiết học không đưa SĐB cho GVBM ký và cho điểm (tính 0đ tiết đó)`, pts: 0, defaultVerifier: `GVBM / Giám thị`, note: `Ảnh hưởng trực tiếp ĐTB SĐB` },
+
+  { id: `sd-1`, cat: `sao-do`, name: `Sao đỏ bỏ vị trí trực không thông báo và không lý do`, pts: -5, defaultVerifier: `Sao đỏ tổng`, note: `` },
+  { id: `sd-2`, cat: `sao-do`, name: `Sao đỏ bỏ 1 chỗ trống trong sổ chấm`, pts: -3, defaultVerifier: `Sao đỏ tổng`, note: `` },
+
+  { id: `dc-1`, cat: `diem-cong`, name: `Giải Nhất các cuộc thi do Đoàn thanh niên hoặc Trung tâm tổ chức`, pts: 10, defaultVerifier: `BCH Đoàn`, note: `` },
+  { id: `dc-2`, cat: `diem-cong`, name: `Giải Nhì các cuộc thi do Đoàn/Trung tâm tổ chức`, pts: 7, defaultVerifier: `BCH Đoàn`, note: `` },
+  { id: `dc-3`, cat: `diem-cong`, name: `Giải Ba các cuộc thi do Đoàn/Trung tâm tổ chức`, pts: 5, defaultVerifier: `BCH Đoàn`, note: `` },
+  { id: `dc-4`, cat: `diem-cong`, name: `Giải Khuyến khích các cuộc thi`, pts: 3, defaultVerifier: `BCH Đoàn`, note: `` },
+  { id: `dc-5`, cat: `diem-cong`, name: `Hành động đẹp, việc tốt cho cộng đồng, tập thể`, pts: 10, defaultVerifier: `BCH Đoàn`, note: `` },
+  { id: `dc-6`, cat: `diem-cong`, name: `Hoàn thành xuất sắc nhiệm vụ được phân công đột xuất`, pts: 10, defaultVerifier: `BCH Đoàn`, note: `` }
+];
+
+const CODE_GS_TEMPLATE = `// Google Apps Script (Code.gs) - Hệ Thống Thi Đua TT GDNN-GDTX Phú Mỹ
+// Hỗ trợ Pull-Before-Push với LockService và ghi đúng 8 cột nhật ký vào NhatKyChamDiem
+
+const SHEET_STATE = 'SystemState';
+const SHEET_LOGS = 'NhatKyChamDiem';
+
+function getOrCreateSheet(ss, name) {
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+  }
+  return sheet;
+}
+
+function readServerState(ss) {
+  const sheet = getOrCreateSheet(ss, SHEET_STATE);
+  const raw = sheet.getRange(1, 1).getValue();
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch (err) {
+    return null;
+  }
+}
+
+function writeServerState(ss, stateObj) {
+  const sheet = getOrCreateSheet(ss, SHEET_STATE);
+  sheet.getRange(1, 1).setValue(JSON.stringify(stateObj));
+  sheet.getRange(1, 2).setValue(new Date().toISOString());
+}
+
+function writeEightColumnLogs(ss, records, deletedIds) {
+  const sheet = getOrCreateSheet(ss, SHEET_LOGS);
+  const deletedSet = {};
+  (deletedIds || []).forEach(function(id) { deletedSet[id] = true; });
+  const activeRecords = (records || []).filter(function(r) { return !deletedSet[r.id]; });
+
+  sheet.clearContents();
+  const headers = [
+    'ID Bản Ghi',
+    'Tuần',
+    'Thứ & Buổi/Tiết',
+    'Lớp',
+    'Nội Dung Vi Phạm / Điểm Cộng',
+    'Điểm',
+    'Học Sinh & Người Xác Nhận',
+    'Ghi Chú & Thời Gian Cập Nhật'
+  ];
+  const rows = [headers];
+  activeRecords.forEach(function(r) {
+    const totalPts = (Number(r.pts) || 0) * (Number(r.count) || 1);
+    rows.push([
+      r.id || '',
+      'Tuần ' + (r.week || ''),
+      'Thứ ' + (r.day || '') + ' - ' + (r.session || ''),
+      r.className || '',
+      (r.title || '') + ((Number(r.count) || 1) > 1 ? ' (x' + r.count + ')' : ''),
+      totalPts,
+      (r.studentName || '-') + ' | ' + (r.verifier || ''),
+      (r.note || '') + ' [' + (r.updatedAt || r.timestamp || '') + ']'
+    ]);
+  });
+  sheet.getRange(1, 1, rows.length, 8).setValues(rows);
+}
+
+function mergeArrayByKey(localArr, remoteArr, keyProp, deletedIds) {
+  const deletedSet = {};
+  (deletedIds || []).forEach(function(id) { deletedSet[id] = true; });
+  const map = {};
+  (remoteArr || []).forEach(function(item) {
+    if (item && item[keyProp] && !deletedSet[item[keyProp]]) {
+      map[item[keyProp]] = item;
+    }
+  });
+  (localArr || []).forEach(function(item) {
+    if (!item || !item[keyProp] || deletedSet[item[keyProp]]) return;
+    const prev = map[item[keyProp]];
+    if (!prev || (item.updatedAt || '') >= (prev.updatedAt || '')) {
+      map[item[keyProp]] = item;
+    }
+  });
+  return Object.keys(map).map(function(k) { return map[k]; });
+}
+
+function doGet(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const state = readServerState(ss);
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, state: state, serverTime: new Date().toISOString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const payload = JSON.parse(e.postData.contents || '{}');
+    const incomingState = payload.state || {};
+    const currentState = readServerState(ss) || {};
+
+    const mergedDeletedRecs = Array.from(new Set(
+      (currentState.deletedRecordIds || []).concat(incomingState.deletedRecordIds || [])
+    ));
+    const mergedRecords = mergeArrayByKey(incomingState.records, currentState.records, 'id', mergedDeletedRecs);
+
+    const mergedState = Object.assign({}, currentState, incomingState, {
+      records: mergedRecords,
+      deletedRecordIds: mergedDeletedRecs,
+      lastSyncedAt: new Date().toISOString()
+    });
+
+    writeServerState(ss, mergedState);
+    writeEightColumnLogs(ss, mergedRecords, mergedDeletedRecs);
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, state: mergedState, serverTime: new Date().toISOString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}`;
+
+function buildInitialAccounts(classesList) {
+  const now = new Date().toISOString();
+  const baseAccounts = [
+    {
+      username: `hovantam`,
+      phone: `0865932717`,
+      fullName: `Hồ Văn Tâm`,
+      role: `admin`,
+      roleTitle: `Admin (Trợ lý Thanh niên chính)`,
+      assignedClass: ``,
+      password: `tam2026`,
+      defaultPassword: `tam2026`,
+      mustChangePassword: true,
+      locked: false,
+      updatedAt: now
+    },
+    {
+      username: `nguyendangkhoa`,
+      phone: `0369092341`,
+      fullName: `Nguyễn Đăng Khoa`,
+      role: `manager`,
+      roleTitle: `Quản lý (Bí thư Đoàn trường)`,
+      assignedClass: ``,
+      password: `doan2026`,
+      defaultPassword: `doan2026`,
+      mustChangePassword: true,
+      locked: false,
+      updatedAt: now
+    },
+    {
+      username: `buivannguyen`,
+      phone: ``,
+      fullName: `Bùi Văn Nguyện`,
+      role: `tltn`,
+      roleTitle: `Trợ lý Thanh niên`,
+      assignedClass: ``,
+      password: `nguyen2026`,
+      defaultPassword: `nguyen2026`,
+      mustChangePassword: true,
+      locked: false,
+      updatedAt: now
+    },
+    {
+      username: `donguyennhungoc`,
+      phone: ``,
+      fullName: `Đỗ Nguyễn Như Ngọc`,
+      role: `tltn`,
+      roleTitle: `Trợ lý Thanh niên`,
+      assignedClass: ``,
+      password: `ngoc2026`,
+      defaultPassword: `ngoc2026`,
+      mustChangePassword: true,
+      locked: false,
+      updatedAt: now
+    },
+    {
+      username: `gv_bomon`,
+      phone: ``,
+      fullName: `Giám thị / GVBM`,
+      role: `gvbm`,
+      roleTitle: `Giám thị / Giáo viên bộ môn`,
+      assignedClass: ``,
+      password: `bomon123`,
+      defaultPassword: `bomon123`,
+      mustChangePassword: true,
+      locked: false,
+      updatedAt: now
+    }
+  ];
+
+  classesList.forEach(cls => {
+    const slug = cls.name.toLowerCase();
+    baseAccounts.push({
+      username: `gvcn_${slug}`,
+      phone: ``,
+      fullName: `GVCN ${cls.name} (${cls.gvcn})`,
+      role: `gvcn`,
+      roleTitle: `GVCN Lớp ${cls.name}`,
+      assignedClass: cls.name,
+      password: `gvcn123`,
+      defaultPassword: `gvcn123`,
+      mustChangePassword: true,
+      locked: false,
+      updatedAt: now
+    });
+  });
+
+  classesList.forEach(cls => {
+    const slug = cls.name.toLowerCase();
+    baseAccounts.push({
+      username: `saodo_${slug}`,
+      phone: ``,
+      fullName: `Sao Đỏ Lớp ${cls.name}`,
+      role: `saodo`,
+      roleTitle: `Sao Đỏ Lớp ${cls.name}`,
+      assignedClass: cls.name,
+      password: `saodo123`,
+      defaultPassword: `saodo123`,
+      mustChangePassword: true,
+      locked: false,
+      updatedAt: now
+    });
+  });
+
+  return baseAccounts;
+}
+
+/* --- APPLICATION STATE --- */
+let appState = {
+  deviceId: `dev-${Math.random().toString(36).slice(2, 10)}`,
+  currentWeek: 9,
+  currentLeaderboardFilter: `ALL`,
+  currentLogClassFilter: `ALL`,
+  currentLogDayFilter: `ALL`,
+  gasUrl: DEFAULT_GAS_URL,
+  lastSyncedAt: ``,
+  syncLogs: [],
+  currentUserUsername: ``,
+  classes: [],
+  rules: [],
+  accounts: [],
+  records: [],
+  deletedRecordIds: [],
+  sdbByWeek: {},
+  auditLogs: []
+};
+
+let activeDailyCategory = `chuyen-can`;
+
+function getDefaultSdbEntry() {
+  return { avg: 8, submitted: true, zeroPeriods: 0, note: ``, updatedAt: new Date().toISOString() };
+}
+
+function loadDefaultSeedData() {
+  const now = new Date().toISOString();
+  appState.currentWeek = 9;
+  appState.currentLeaderboardFilter = `ALL`;
+  appState.currentLogClassFilter = `ALL`;
+  appState.currentLogDayFilter = `ALL`;
+  appState.gasUrl = appState.gasUrl || DEFAULT_GAS_URL;
+  appState.classes = DEFAULT_CLASSES_SEED.map(c => ({ ...c, updatedAt: now }));
+  appState.rules = DEFAULT_RULES_SEED.map(r => ({ ...r, updatedAt: now }));
+  appState.accounts = buildInitialAccounts(appState.classes);
+  appState.deletedRecordIds = [];
+  appState.auditLogs = [
+    {
+      id: `aud-init`,
+      timestamp: now,
+      actor: `Hệ thống`,
+      action: `KHỞI TẠO`,
+      target: `Dữ liệu mẫu Tuần 9`,
+      detail: `Khởi tạo 15 lớp, 35 tài khoản phân quyền và quy chế 2026–2027.`
+    }
+  ];
+
+  const week9Sdb = {
+    '12A1': { avg: 9, submitted: true, zeroPeriods: 0, note: `SĐB ghi chép đầy đủ, tiết học nghiêm túc`, updatedAt: now },
+    '12A2': { avg: 9, submitted: true, zeroPeriods: 0, note: `Tốt`, updatedAt: now },
+    '12A3': { avg: 8, submitted: true, zeroPeriods: 0, note: `Khá`, updatedAt: now },
+    '12A4': { avg: 8, submitted: true, zeroPeriods: 0, note: `Khá`, updatedAt: now },
+    '12A5': { avg: 8, submitted: true, zeroPeriods: 0, note: `Khá`, updatedAt: now },
+    '12N7': { avg: 7, submitted: true, zeroPeriods: 0, note: `Cần trật tự hơn`, updatedAt: now },
+    '12N8': { avg: 7, submitted: true, zeroPeriods: 0, note: `Trung bình`, updatedAt: now },
+    '12N9': { avg: 6, submitted: true, zeroPeriods: 1, note: `1 tiết không đưa GV ký, tính 0đ`, updatedAt: now },
+    '11A1': { avg: 9, submitted: true, zeroPeriods: 0, note: `Nề nếp học tập tốt`, updatedAt: now },
+    '11A2': { avg: 8, submitted: true, zeroPeriods: 0, note: `Khá`, updatedAt: now },
+    '11A3': { avg: 7, submitted: true, zeroPeriods: 0, note: `Khá`, updatedAt: now },
+    '10A1': { avg: 9, submitted: true, zeroPeriods: 0, note: `Nề nếp tốt`, updatedAt: now },
+    '10A2': { avg: 8, submitted: true, zeroPeriods: 0, note: `Khá`, updatedAt: now },
+    '10A3': { avg: 8, submitted: true, zeroPeriods: 0, note: `Khá`, updatedAt: now },
+    '10A4': { avg: 7, submitted: true, zeroPeriods: 0, note: `Cần giữ trật tự tiết 4`, updatedAt: now }
+  };
+  appState.sdbByWeek = { '9': week9Sdb };
+
+  appState.records = [
+    { id: `rec-1`, week: 9, day: `2`, session: `Chào cờ`, className: `12A1`, grade: `12`, category: `diem-cong`, ruleId: `dc-1`, title: `Giải Nhất cuộc thi Tìm hiểu Luật Giao thông cấp Trung tâm`, pts: 10, count: 1, studentName: `Tập thể 12A1`, verifier: `BCH Đoàn`, note: `Quyết định khen thưởng`, createdBy: `hovantam`, updatedAt: now, editHistory: [] },
+    { id: `rec-2`, week: 9, day: `3`, session: `Tiết 1`, className: `12A2`, grade: `12`, category: `tac-phong`, ruleId: `tp-1`, title: `Đồng phục sai quy định (mang dép crocs)`, pts: -3, count: 1, studentName: `Trần Văn B`, verifier: `Sao đỏ trực`, note: `Nhắc nhở lần 1`, createdBy: `saodo_12a2`, updatedAt: now, editHistory: [] },
+    { id: `rec-3`, week: 9, day: `4`, session: `Đầu giờ / 15 phút`, className: `12A3`, grade: `12`, category: `chuyen-can`, ruleId: `cc-4`, title: `Đi học trễ`, pts: -2, count: 2, studentName: `Lê C, Phạm D`, verifier: `Sao đỏ trực`, note: `Vào lớp trễ 10 phút`, createdBy: `saodo_12a3`, updatedAt: now, editHistory: [] },
+    { id: `rec-4`, week: 9, day: `5`, session: `Tiết 2`, className: `12A4`, grade: `12`, category: `tac-phong`, ruleId: `tp-7`, title: `Sử dụng điện thoại trái quy định trong giờ học`, pts: -5, count: 1, studentName: `Hoàng E`, verifier: `Sao đỏ tổng`, note: `Chơi game dưới ngăn bàn`, createdBy: `gv_bomon`, updatedAt: now, editHistory: [] },
+    { id: `rec-5`, week: 9, day: `3`, session: `Ra về`, className: `12A5`, grade: `12`, category: `ne-nep`, ruleId: `nn-5`, title: `Không tắt quạt và đèn khi ra về`, pts: -5, count: 1, studentName: `Tổ trực nhật`, verifier: `Sao đỏ trực`, note: `Sao đỏ cổng ghi nhận`, createdBy: `saodo_12a5`, updatedAt: now, editHistory: [] },
+    { id: `rec-6`, week: 9, day: `2`, session: `Đầu giờ / 15 phút`, className: `12N7`, grade: `12`, category: `ne-nep`, ruleId: `nn-4`, title: `Không làm vệ sinh lớp, thùng rác không trống`, pts: -10, count: 1, studentName: `Tổ 2`, verifier: `Sao đỏ tổng`, note: `Thiếu ảnh TimeMark`, createdBy: `saodo_12n7`, updatedAt: now, editHistory: [] },
+    { id: `rec-7`, week: 9, day: `4`, session: `Tiết 3`, className: `12N8`, grade: `12`, category: `tac-phong`, ruleId: `tp-2`, title: `Mặc quần jean rách xước`, pts: -10, count: 1, studentName: `Vũ F`, verifier: `Sao đỏ trực`, note: `Không đúng quy chế tác phong`, createdBy: `saodo_12n8`, updatedAt: now, editHistory: [] },
+    { id: `rec-8`, week: 9, day: `5`, session: `Đầu giờ / 15 phút`, className: `12N8`, grade: `12`, category: `chuyen-can`, ruleId: `cc-1`, title: `Vắng có phép lý do chính đáng`, pts: -3, count: 1, studentName: `Đinh G`, verifier: `GVCN`, note: `Giấy phép của phụ huynh`, createdBy: `gvcn_12n8`, updatedAt: now, editHistory: [] },
+    { id: `rec-9`, week: 9, day: `2`, session: `Chào cờ`, className: `12N9`, grade: `12`, category: `ne-nep`, ruleId: `nn-2`, title: `Chậm sinh hoạt dưới cờ (tập trung quá 10 phút)`, pts: -5, count: 1, studentName: `Tập thể 12N9`, verifier: `Sao đỏ tổng`, note: `Ồn ào lúc chào cờ`, createdBy: `hovantam`, updatedAt: now, editHistory: [] },
+    { id: `rec-10`, week: 9, day: `3`, session: `Đầu giờ / 15 phút`, className: `12N9`, grade: `12`, category: `chuyen-can`, ruleId: `cc-8`, title: `Không SH 15 phút không lý do (ngồi căn tin)`, pts: -10, count: 1, studentName: `Nguyễn H, Đặng I`, verifier: `Sao đỏ tổng`, note: `Ngồi căn tin giờ 15p`, createdBy: `saodo_12n9`, updatedAt: now, editHistory: [] },
+    { id: `rec-11`, week: 9, day: `5`, session: `Tiết 4`, className: `12N9`, grade: `12`, category: `tac-phong`, ruleId: `tp-6`, title: `Đeo khuyên tai trái quy định (nam)`, pts: -5, count: 1, studentName: `Lý K`, verifier: `Sao đỏ trực`, note: `Nam đeo khuyên`, createdBy: `saodo_12n9`, updatedAt: now, editHistory: [] },
+    { id: `rec-12`, week: 9, day: `5`, session: `Hoạt động Đoàn`, className: `11A1`, grade: `11`, category: `diem-cong`, ruleId: `dc-5`, title: `Hành động đẹp dọn vệ sinh khuôn viên công viên Phú Mỹ`, pts: 10, count: 1, studentName: `Chi đoàn 11A1`, verifier: `BCH Đoàn`, note: `Biểu dương tuần`, createdBy: `nguyendangkhoa`, updatedAt: now, editHistory: [] },
+    { id: `rec-13`, week: 9, day: `3`, session: `Tiết 1`, className: `11A2`, grade: `11`, category: `chuyen-can`, ruleId: `cc-4`, title: `Đi học trễ`, pts: -2, count: 1, studentName: `Bùi L`, verifier: `Sao đỏ trực`, note: `Trễ 5 phút`, createdBy: `saodo_11a2`, updatedAt: now, editHistory: [] },
+    { id: `rec-14`, week: 9, day: `4`, session: `Đầu giờ / 15 phút`, className: `11A3`, grade: `11`, category: `tac-phong`, ruleId: `tp-1`, title: `Không đeo phù hiệu học viên`, pts: -3, count: 1, studentName: `Ngô M`, verifier: `Sao đỏ trực`, note: `Quên phù hiệu`, createdBy: `saodo_11a3`, updatedAt: now, editHistory: [] },
+    { id: `rec-15`, week: 9, day: `2`, session: `Chào cờ`, className: `10A1`, grade: `10`, category: `diem-cong`, ruleId: `dc-2`, title: `Giải Nhì chuyên đề Chào cờ tuần 8`, pts: 7, count: 1, studentName: `Chi đoàn 10A1`, verifier: `BCH Đoàn`, note: `Đạt kết quả tốt`, createdBy: `nguyendangkhoa`, updatedAt: now, editHistory: [] },
+    { id: `rec-16`, week: 9, day: `4`, session: `Tiết 3`, className: `10A2`, grade: `10`, category: `ne-nep`, ruleId: `nn-3`, title: `Lớp ồn ào, mất trật tự làm ảnh hưởng lớp khác`, pts: -5, count: 1, studentName: `Tập thể 10A2`, verifier: `Sao đỏ tổng`, note: `Nhắc nhở 1 lần`, createdBy: `gv_bomon`, updatedAt: now, editHistory: [] },
+    { id: `rec-17`, week: 9, day: `3`, session: `Tiết 2`, className: `10A3`, grade: `10`, category: `chuyen-can`, ruleId: `cc-1`, title: `Vắng có phép lý do chính đáng`, pts: -3, count: 1, studentName: `Mai N`, verifier: `GVCN`, note: `Ốm có đơn GVCN duyệt`, createdBy: `gvcn_10a3`, updatedAt: now, editHistory: [] },
+    { id: `rec-18`, week: 9, day: `5`, session: `Tiết 1`, className: `10A4`, grade: `10`, category: `tac-phong`, ruleId: `tp-1`, title: `Không sơ vin (áo bỏ ngoài quần)`, pts: -3, count: 1, studentName: `Phan P`, verifier: `Sao đỏ trực`, note: `Không đóng thùng`, createdBy: `saodo_10a4`, updatedAt: now, editHistory: [] }
+  ];
+}
+
+/* --- LIFECYCLE --- */
+window.addEventListener(`DOMContentLoaded`, async () => {
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved && Array.isArray(saved.classes) && Array.isArray(saved.accounts) && Array.isArray(saved.rules)) {
+        appState = {
+          ...appState,
+          ...saved,
+          deletedRecordIds: Array.isArray(saved.deletedRecordIds) ? saved.deletedRecordIds : [],
+          auditLogs: Array.isArray(saved.auditLogs) ? saved.auditLogs : [],
+          syncLogs: Array.isArray(saved.syncLogs) ? saved.syncLogs : [],
+          sdbByWeek: saved.sdbByWeek || {}
+        };
+      } else {
+        loadDefaultSeedData();
+      }
+    } else {
+      loadDefaultSeedData();
+    }
+  } catch (err) {
+    loadDefaultSeedData();
+  }
+
+  initWeekDropdown();
+  syncClassSelectors();
+  filterRuleCategory(activeDailyCategory);
+  renderGasCodePreview();
+  const gasInput = document.getElementById(`gasUrlInput`);
+  if (gasInput) gasInput.value = appState.gasUrl || ``;
+
+  renderAllViews();
+  checkForcedPasswordState();
+
+  if (window.lucide && typeof window.lucide.createIcons === `function`) {
+    window.lucide.createIcons();
+  }
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+    window.notebookAppApi.notifyAppReady();
+  }
+});
+
+async function persistState() {
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+      await window.notebookAppApi.setAppState(appState);
+    }
+  } catch (err) {
+    showToast(`Không thể lưu trạng thái cục bộ.`, `warning`);
+  }
+}
+
+/* --- AUTH & PERMISSIONS --- */
+function getCurrentUser() {
+  if (!appState.currentUserUsername) return null;
+  return appState.accounts.find(a => a.username === appState.currentUserUsername) || null;
+}
+
+function isAdminTier(user) {
+  return Boolean(user && (user.role === `admin` || user.role === `manager` || user.role === `tltn`));
+}
+
+function canEditDailyScoring(user) {
+  if (!user || user.locked || user.mustChangePassword) return false;
+  return [`admin`, `manager`, `tltn`, `gvbm`, `saodo`, `gvcn`].includes(user.role);
+}
+
+function canModifyRecord(user, rec) {
+  if (!user || user.locked || user.mustChangePassword) return false;
+  if (isAdminTier(user) || user.role === `gvbm`) return true;
+  if (user.role === `saodo` || user.role === `gvcn`) {
+    return rec.createdBy === user.username || rec.className === user.assignedClass;
+  }
+  return false;
+}
+
+function canEditSdbClass(user, className) {
+  if (!user || user.locked || user.mustChangePassword) return false;
+  if (isAdminTier(user) || user.role === `gvbm`) return true;
+  if (user.role === `gvcn` && user.assignedClass === className) return true;
+  return false;
+}
+
+function canManageAdmin(user) {
+  if (!user || user.locked || user.mustChangePassword) return false;
+  return isAdminTier(user);
+}
+
+function addAuditLog(action, target, detail) {
+  const user = getCurrentUser();
+  const actor = user ? `${user.fullName} (${user.username})` : `Khách`;
+  appState.auditLogs.unshift({
+    id: `aud-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    timestamp: new Date().toISOString(),
+    actor,
+    action,
+    target,
+    detail
+  });
+  if (appState.auditLogs.length > 200) {
+    appState.auditLogs = appState.auditLogs.slice(0, 200);
+  }
+}
+
+function renderSessionBar() {
+  const user = getCurrentUser();
+  const infoEl = document.getElementById(`currentUserDisplay`);
+  const badgeEl = document.getElementById(`currentUserRoleBadge`);
+  const authBtn = document.getElementById(`btnAuthAction`);
+  const passBtn = document.getElementById(`btnChangePass`);
+  const syncEl = document.getElementById(`syncStatusSummary`);
+
+  if (user) {
+    if (infoEl) infoEl.innerHTML = `Xin chào, <strong>${escapeHtml(user.fullName)}</strong> <span class="mono-muted">(${escapeHtml(user.username)})</span>`;
+    if (badgeEl) {
+      badgeEl.textContent = ROLE_LABELS[user.role] || user.role;
+      badgeEl.className = `status-badge ${isAdminTier(user) ? `status-xuat-sac` : `status-tot`}`;
+    }
+    if (authBtn) {
+      authBtn.innerHTML = `<i data-lucide="log-out" style="width: 14px; height: 14px;"></i><span>Đăng xuất</span>`;
+      authBtn.className = `btn btn-ghost btn-sm`;
+      authBtn.onclick = handleLogout;
+    }
+    if (passBtn) passBtn.style.display = `inline-flex`;
+  } else {
+    if (infoEl) infoEl.textContent = `Chế độ Xem công khai (Đăng nhập để chấm điểm, sửa dữ liệu hoặc quản trị)`;
+    if (badgeEl) {
+      badgeEl.textContent = `KHÁCH`;
+      badgeEl.className = `status-badge status-trung-binh`;
+    }
+    if (authBtn) {
+      authBtn.innerHTML = `<i data-lucide="log-in" style="width: 14px; height: 14px;"></i><span>Đăng nhập</span>`;
+      authBtn.className = `btn btn-primary btn-sm`;
+      authBtn.onclick = openLoginModal;
+    }
+    if (passBtn) passBtn.style.display = `none`;
+  }
+
+  if (syncEl) {
+    if (appState.lastSyncedAt) {
+      syncEl.textContent = `Đồng bộ: ${formatDateTime(appState.lastSyncedAt)}`;
+    } else if (appState.gasUrl) {
+      syncEl.textContent = `Đã cấu hình Web App`;
+    } else {
+      syncEl.textContent = `Lưu cục bộ`;
+    }
+  }
+}
+
+function openLoginModal() {
+  const msg = document.getElementById(`loginMessage`);
+  if (msg) msg.innerHTML = ``;
+  openModal(`loginModal`);
+}
+
+function prefillLogin(username, pass) {
+  const uEl = document.getElementById(`loginUsername`);
+  const pEl = document.getElementById(`loginPassword`);
+  if (uEl) uEl.value = username;
+  if (pEl) pEl.value = pass;
+}
+
+function handleLoginSubmit(e) {
+  e.preventDefault();
+  const inputId = (document.getElementById(`loginUsername`)?.value || ``).trim().toLowerCase();
+  const inputPass = document.getElementById(`loginPassword`)?.value || ``;
+  const msgEl = document.getElementById(`loginMessage`);
+
+  const account = appState.accounts.find(a =>
+    a.username.toLowerCase() === inputId || (a.phone && a.phone === inputId)
+  );
+
+  if (!account) {
+    if (msgEl) msgEl.innerHTML = `<div class="inline-msg error">Không tìm thấy tài khoản hoặc số điện thoại này.</div>`;
+    return;
+  }
+  if (account.locked) {
+    if (msgEl) msgEl.innerHTML = `<div class="inline-msg error">Tài khoản đang bị khóa bởi Quản trị viên. Liên hệ Trợ lý Thanh niên Hồ Văn Tâm (0865932717).</div>`;
+    return;
+  }
+  if (account.password !== inputPass) {
+    if (msgEl) msgEl.innerHTML = `<div class="inline-msg error">Mật khẩu không chính xác.</div>`;
+    return;
+  }
+
+  appState.currentUserUsername = account.username;
+  addAuditLog(`ĐĂNG NHẬP`, account.username, `Đăng nhập thành công (${ROLE_LABELS[account.role] || account.role})`);
+  persistState();
+  closeModal(`loginModal`);
+  renderAllViews();
+
+  if (account.mustChangePassword) {
+    openChangePasswordModal(true);
+  } else {
+    showToast(`Đã đăng nhập: ${account.fullName} (${ROLE_LABELS[account.role] || account.role})`, `success`);
+  }
+}
+
+function handleLogout() {
+  const user = getCurrentUser();
+  if (user) {
+    addAuditLog(`ĐĂNG XUẤT`, user.username, `Đăng xuất khỏi hệ thống`);
+  }
+  appState.currentUserUsername = ``;
+  persistState();
+  renderAllViews();
+  showToast(`Đã đăng xuất. Hệ thống chuyển sang chế độ Xem công khai.`, `info`);
+}
+
+function checkForcedPasswordState() {
+  const user = getCurrentUser();
+  if (user && user.mustChangePassword && !user.locked) {
+    openChangePasswordModal(true);
+  }
+}
+
+function openChangePasswordModal(isForced) {
+  const user = getCurrentUser();
+  if (!user) return;
+  const notice = document.getElementById(`forcePasswordNotice`);
+  const closeBtn = document.getElementById(`btnCloseChangePass`);
+  const cancelBtn = document.getElementById(`btnCancelChangePass`);
+  const msg = document.getElementById(`changePassMessage`);
+  const title = document.getElementById(`changePassTitle`);
+  const sub = document.getElementById(`changePassSubtitle`);
+
+  if (title) title.textContent = isForced ? `Bắt Buộc Đổi Mật Khẩu Lần Đầu` : `Đổi Mật Khẩu Tài Khoản`;
+  if (sub) sub.textContent = `${user.fullName} (${user.username})`;
+  if (notice) notice.style.display = isForced ? `block` : `none`;
+  if (closeBtn) closeBtn.style.display = isForced ? `none` : `inline-flex`;
+  if (cancelBtn) cancelBtn.style.display = isForced ? `none` : `inline-flex`;
+  if (msg) msg.innerHTML = ``;
+
+  const np = document.getElementById(`newPassInput`);
+  const cp = document.getElementById(`confirmNewPassInput`);
+  if (np) np.value = ``;
+  if (cp) cp.value = ``;
+
+  openModal(`changePasswordModal`);
+}
+
+function handleChangePasswordSubmit(e) {
+  e.preventDefault();
+  const user = getCurrentUser();
+  if (!user) return;
+  const newPass = document.getElementById(`newPassInput`)?.value || ``;
+  const confirmPass = document.getElementById(`confirmNewPassInput`)?.value || ``;
+  const msg = document.getElementById(`changePassMessage`);
+
+  if (newPass.length < 6) {
+    if (msg) msg.innerHTML = `<div class="inline-msg error">Mật khẩu mới phải có ít nhất 6 ký tự.</div>`;
+    return;
+  }
+  if (newPass !== confirmPass) {
+    if (msg) msg.innerHTML = `<div class="inline-msg error">Xác nhận mật khẩu không khớp.</div>`;
+    return;
+  }
+  if (user.mustChangePassword && newPass === user.defaultPassword) {
+    if (msg) msg.innerHTML = `<div class="inline-msg error">Mật khẩu mới không được trùng mật khẩu khởi tạo (${escapeHtml(user.defaultPassword)}).</div>`;
+    return;
+  }
+
+  user.password = newPass;
+  user.mustChangePassword = false;
+  user.updatedAt = new Date().toISOString();
+  addAuditLog(`ĐỔI MẬT KHẨU`, user.username, `Đã cập nhật mật khẩu cá nhân`);
+  persistState();
+  closeModal(`changePasswordModal`);
+  renderAllViews();
+  showToast(`Đổi mật khẩu thành công cho tài khoản ${user.username}.`, `success`);
+}
+
+/* --- SELECTORS & INITIALIZATION HELPERS --- */
+function initWeekDropdown() {
+  const sel = document.getElementById(`weekSelect`);
+  if (!sel) return;
+  sel.innerHTML = ``;
+  for (let w = 1; w <= 35; w++) {
+    const opt = document.createElement(`option`);
+    opt.value = String(w);
+    opt.textContent = `Tuần ${w} (Năm học 2026–2027)`;
+    if (w === Number(appState.currentWeek)) opt.selected = true;
+    sel.appendChild(opt);
+  }
+}
+
+function handleWeekChange(weekVal) {
+  appState.currentWeek = parseInt(weekVal, 10) || 1;
+  const subtitle = document.getElementById(`print-week-subtitle`);
+  if (subtitle) {
+    subtitle.textContent = `Bảng Tổng Hợp Thi Đua Tuần ${appState.currentWeek} - Năm học 2026 - 2027`;
+  }
+  persistState();
+  renderAllViews();
+}
+
+function syncClassSelectors() {
+  const grades = Array.from(new Set(appState.classes.map(c => c.grade))).sort((a, b) => Number(b) - Number(a));
+  const formGradeSel = document.getElementById(`formGrade`);
+  if (formGradeSel) {
+    const prev = formGradeSel.value;
+    formGradeSel.innerHTML = ``;
+    grades.forEach(g => {
+      const count = appState.classes.filter(c => c.grade === g).length;
+      const opt = document.createElement(`option`);
+      opt.value = g;
+      opt.textContent = `Khối ${g} (${count} lớp)`;
+      formGradeSel.appendChild(opt);
+    });
+    if (grades.includes(prev)) formGradeSel.value = prev;
+  }
+
+  handleFormGradeChange(formGradeSel ? formGradeSel.value : `12`);
+
+  const logClassSel = document.getElementById(`logClassFilter`);
+  if (logClassSel) {
+    const prevLog = logClassSel.value;
+    logClassSel.innerHTML = `<option value="ALL">-- Tất cả ${appState.classes.length} lớp --</option>`;
+    appState.classes.forEach(c => {
+      const opt = document.createElement(`option`);
+      opt.value = c.name;
+      opt.textContent = `${c.name} (${c.gvcn})`;
+      logClassSel.appendChild(opt);
+    });
+    if (Array.from(logClassSel.options).some(o => o.value === prevLog)) {
+      logClassSel.value = prevLog;
+    }
+  }
+
+  const editClassSel = document.getElementById(`editRecClass`);
+  if (editClassSel) {
+    editClassSel.innerHTML = ``;
+    appState.classes.forEach(c => {
+      const opt = document.createElement(`option`);
+      opt.value = c.name;
+      opt.textContent = `${c.name} (Khối ${c.grade})`;
+      editClassSel.appendChild(opt);
+    });
+  }
+
+  const lbFilterBar = document.getElementById(`leaderboardGradeFilterBar`);
+  if (lbFilterBar) {
+    const cur = appState.currentLeaderboardFilter;
+    let html = `<button class="filter-chip ${cur === `ALL` ? `active` : ``}" onclick="filterLeaderboardGrade('ALL', this)">Toàn trường (${appState.classes.length} lớp)</button>`;
+    grades.forEach(g => {
+      const cnt = appState.classes.filter(c => c.grade === g).length;
+      html += `<button class="filter-chip ${cur === g ? `active` : ``}" onclick="filterLeaderboardGrade('${g}', this)">Khối ${g} (${cnt})</button>`;
+    });
+    lbFilterBar.innerHTML = html;
+  }
+
+  const countBadge = document.getElementById(`classCountBadge`);
+  if (countBadge) {
+    countBadge.textContent = `${appState.classes.length} LỚP`;
+  }
+}
+
+function handleFormGradeChange(grade) {
+  const classSel = document.getElementById(`formClass`);
+  if (!classSel) return;
+  const prev = classSel.value;
+  classSel.innerHTML = ``;
+  const list = appState.classes.filter(c => c.grade === grade);
+  list.forEach(c => {
+    const opt = document.createElement(`option`);
+    opt.value = c.name;
+    opt.textContent = `Lớp ${c.name} (GVCN: ${c.gvcn})`;
+    classSel.appendChild(opt);
+  });
+  if (list.some(c => c.name === prev)) {
+    classSel.value = prev;
+  }
+}
+
+function filterRuleCategory(cat, btnEl) {
+  activeDailyCategory = cat;
+  if (btnEl && btnEl.parentElement) {
+    btnEl.parentElement.querySelectorAll(`.pill-btn`).forEach(b => b.classList.remove(`active`));
+    btnEl.classList.add(`active`);
+  }
+  const container = document.getElementById(`ruleListContainer`);
+  if (!container) return;
+  container.innerHTML = ``;
+  const filtered = appState.rules.filter(r => r.cat === cat);
+  if (filtered.length === 0) {
+    container.innerHTML = `<div style="padding: var(--space-md);" class="mono-muted">Chưa có điều khoản nào trong nhóm này.</div>`;
+    return;
+  }
+  filtered.forEach((r, idx) => {
+    const row = document.createElement(`label`);
+    row.className = `rule-item-radio`;
+    let badgeClass = `pts-minus`;
+    let ptsText = `${r.pts}đ`;
+    if (r.pts > 0) {
+      badgeClass = `pts-plus`;
+      ptsText = `+${r.pts}đ`;
+    } else if (r.pts === 0) {
+      badgeClass = `pts-zero`;
+      ptsText = `0đ`;
+    }
+    row.innerHTML = `
+      <input type="radio" name="selectedRule" value="${escapeHtml(r.id)}" ${idx === 0 ? `checked` : ``} onchange="handleRuleRadioChange('${escapeHtml(r.id)}')">
+      <span class="rule-item-name">${escapeHtml(r.name)}</span>
+      <span class="rule-item-pts ${badgeClass}">${ptsText}</span>
+    `;
+    container.appendChild(row);
+  });
+  handleRuleRadioChange(filtered[0].id);
+}
+
+function handleRuleRadioChange(ruleId) {
+  const rule = appState.rules.find(r => r.id === ruleId);
+  if (!rule) return;
+  const ptsInput = document.getElementById(`formCustomPoints`);
+  if (ptsInput) ptsInput.value = String(rule.pts);
+  const verifierSel = document.getElementById(`formVerifier`);
+  if (verifierSel && rule.defaultVerifier) {
+    const hasOpt = Array.from(verifierSel.options).some(o => o.value === rule.defaultVerifier);
+    if (hasOpt) verifierSel.value = rule.defaultVerifier;
+  }
+  updateCustomScorePreview();
+}
+
+function updateCustomScorePreview() {
+  const count = parseInt(document.getElementById(`formCount`)?.value || `1`, 10) || 1;
+  const pts = parseFloat(document.getElementById(`formCustomPoints`)?.value || `0`) || 0;
+  const total = count * pts;
+  const preview = document.getElementById(`customScorePreview`);
+  if (preview) {
+    const sign = total > 0 ? `+` : ``;
+    preview.textContent = `Tổng áp dụng: ${sign}${total} điểm (${count} lượt × ${pts > 0 ? `+` : ``}${pts}đ)`;
+  }
+}
+
+/* --- DAILY RECORD SUBMIT / EDIT / DELETE --- */
+function handleRecordSubmit(e) {
+  e.preventDefault();
+  const user = getCurrentUser();
+  const msgEl = document.getElementById(`recordFormMessage`);
+  if (!canEditDailyScoring(user)) {
+    if (msgEl) msgEl.innerHTML = `<div class="inline-msg warning">Vui lòng đăng nhập bằng tài khoản Sao Đỏ, GVBM, GVCN hoặc Ban Thi Đua để ghi nhận điểm.</div>`;
+    openLoginModal();
+    return;
+  }
+
+  const grade = document.getElementById(`formGrade`)?.value || `12`;
+  const className = document.getElementById(`formClass`)?.value || ``;
+  const day = document.getElementById(`formDay`)?.value || `2`;
+  const session = document.getElementById(`formSession`)?.value || `Đầu giờ / 15 phút`;
+  const count = parseInt(document.getElementById(`formCount`)?.value || `1`, 10) || 1;
+  const ptsPerCase = parseFloat(document.getElementById(`formCustomPoints`)?.value || `0`) || 0;
+  const studentName = (document.getElementById(`formStudentName`)?.value || ``).trim();
+  const verifier = document.getElementById(`formVerifier`)?.value || `Sao đỏ trực`;
+  const note = (document.getElementById(`formNote`)?.value || ``).trim();
+
+  const selectedRadio = document.querySelector(`input[name="selectedRule"]:checked`);
+  const ruleId = selectedRadio ? selectedRadio.value : ``;
+  const rule = appState.rules.find(r => r.id === ruleId);
+  const title = rule ? rule.name : `Ghi nhận thi đua`;
+  const category = rule ? rule.cat : activeDailyCategory;
+  const now = new Date().toISOString();
+
+  const newRecord = {
+    id: `rec-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    week: Number(appState.currentWeek),
+    day,
+    session,
+    className,
+    grade,
+    category,
+    ruleId,
+    title,
+    pts: ptsPerCase,
+    count,
+    studentName: studentName || `Học sinh trong lớp`,
+    verifier,
+    note,
+    createdBy: user.username,
+    updatedAt: now,
+    editHistory: []
+  };
+
+  appState.records.push(newRecord);
+  addAuditLog(`THÊM BẢN GHI`, `${className} (Tuần ${appState.currentWeek})`, `${title}: ${ptsPerCase * count}đ`);
+  persistState();
+  renderAllViews();
+
+  if (document.getElementById(`formStudentName`)) document.getElementById(`formStudentName`).value = ``;
+  if (document.getElementById(`formNote`)) document.getElementById(`formNote`).value = ``;
+  if (document.getElementById(`formCount`)) document.getElementById(`formCount`).value = `1`;
+  if (msgEl) msgEl.innerHTML = `<div class="inline-msg success">Đã ghi nhận biên bản cho lớp ${escapeHtml(className)}.</div>`;
+  updateCustomScorePreview();
+  showToast(`Đã thêm biên bản cho lớp ${className} (${ptsPerCase * count > 0 ? `+` : ``}${ptsPerCase * count}đ)`, `success`);
+}
+
+function resetRecordForm() {
+  const form = document.getElementById(`recordForm`);
+  if (form) form.reset();
+  const msgEl = document.getElementById(`recordFormMessage`);
+  if (msgEl) msgEl.innerHTML = ``;
+  syncClassSelectors();
+  filterRuleCategory(activeDailyCategory);
+}
+
+function openEditRecordModal(recId) {
+  const user = getCurrentUser();
+  const rec = appState.records.find(r => r.id === recId);
+  if (!rec) return;
+  if (!canModifyRecord(user, rec)) {
+    showToast(`Bạn cần đăng nhập tài khoản quản trị, GVBM hoặc chính người chấm để chỉnh sửa bản ghi này.`, `warning`);
+    if (!user) openLoginModal();
+    return;
+  }
+
+  syncClassSelectors();
+  const ruleSel = document.getElementById(`editRecRuleSelect`);
+  if (ruleSel) {
+    ruleSel.innerHTML = `<option value="">-- Giữ nội dung hiện tại / Tự nhập --</option>`;
+    appState.rules.forEach(r => {
+      const opt = document.createElement(`option`);
+      opt.value = r.id;
+      opt.textContent = `[${CATEGORY_LABELS[r.cat] || r.cat}] ${r.name} (${r.pts > 0 ? `+` : ``}${r.pts}đ)`;
+      ruleSel.appendChild(opt);
+    });
+    ruleSel.value = rec.ruleId || ``;
+  }
+
+  document.getElementById(`editRecId`).value = rec.id;
+  document.getElementById(`editRecClass`).value = rec.className;
+  document.getElementById(`editRecDay`).value = String(rec.day);
+  document.getElementById(`editRecSession`).value = rec.session;
+  document.getElementById(`editRecTitle`).value = rec.title;
+  document.getElementById(`editRecCategory`).value = rec.category;
+  document.getElementById(`editRecVerifier`).value = rec.verifier;
+  document.getElementById(`editRecPts`).value = String(rec.pts);
+  document.getElementById(`editRecCount`).value = String(rec.count || 1);
+  document.getElementById(`editRecStudent`).value = rec.studentName || ``;
+  document.getElementById(`editRecNote`).value = rec.note || ``;
+
+  const meta = document.getElementById(`editRecordMeta`);
+  if (meta) {
+    const edits = (rec.editHistory || []).length;
+    meta.textContent = `Mã: ${rec.id} • Tạo bởi: ${rec.createdBy || `Hệ thống`} • Đã sửa: ${edits} lần`;
+  }
+  const msg = document.getElementById(`editRecordMessage`);
+  if (msg) msg.innerHTML = ``;
+
+  openModal(`editRecordModal`);
+}
+
+function applyRuleToEditRecord(ruleId) {
+  if (!ruleId) return;
+  const rule = appState.rules.find(r => r.id === ruleId);
+  if (!rule) return;
+  document.getElementById(`editRecTitle`).value = rule.name;
+  document.getElementById(`editRecCategory`).value = rule.cat;
+  document.getElementById(`editRecPts`).value = String(rule.pts);
+  if (rule.defaultVerifier) {
+    const verSel = document.getElementById(`editRecVerifier`);
+    if (verSel && Array.from(verSel.options).some(o => o.value === rule.defaultVerifier)) {
+      verSel.value = rule.defaultVerifier;
+    }
+  }
+}
+
+function handleEditRecordSubmit(e) {
+  e.preventDefault();
+  const user = getCurrentUser();
+  const recId = document.getElementById(`editRecId`)?.value || ``;
+  const rec = appState.records.find(r => r.id === recId);
+  if (!rec || !canModifyRecord(user, rec)) {
+    showToast(`Không có quyền chỉnh sửa bản ghi này.`, `error`);
+    return;
+  }
+
+  const newClassName = document.getElementById(`editRecClass`).value;
+  const classObj = appState.classes.find(c => c.name === newClassName);
+  const newDay = document.getElementById(`editRecDay`).value;
+  const newSession = document.getElementById(`editRecSession`).value;
+  const newTitle = document.getElementById(`editRecTitle`).value.trim();
+  const newCategory = document.getElementById(`editRecCategory`).value;
+  const newVerifier = document.getElementById(`editRecVerifier`).value;
+  const newPts = parseFloat(document.getElementById(`editRecPts`).value) || 0;
+  const newCount = parseInt(document.getElementById(`editRecCount`).value, 10) || 1;
+  const newStudent = document.getElementById(`editRecStudent`).value.trim();
+  const newNote = document.getElementById(`editRecNote`).value.trim();
+  const newRuleId = document.getElementById(`editRecRuleSelect`).value;
+
+  const oldSummary = `${rec.className} | ${rec.title} | ${rec.pts * (rec.count || 1)}đ`;
+  const newSummary = `${newClassName} | ${newTitle} | ${newPts * newCount}đ`;
+  const now = new Date().toISOString();
+
+  if (!Array.isArray(rec.editHistory)) rec.editHistory = [];
+  rec.editHistory.push({
+    at: now,
+    by: user.username,
+    from: oldSummary,
+    to: newSummary
+  });
+
+  rec.className = newClassName;
+  rec.grade = classObj ? classObj.grade : rec.grade;
+  rec.day = newDay;
+  rec.session = newSession;
+  rec.ruleId = newRuleId || rec.ruleId;
+  rec.title = newTitle;
+  rec.category = newCategory;
+  rec.verifier = newVerifier;
+  rec.pts = newPts;
+  rec.count = newCount;
+  rec.studentName = newStudent || `Học sinh trong lớp`;
+  rec.note = newNote;
+  rec.updatedAt = now;
+
+  addAuditLog(`SỬA BẢN GHI`, `${rec.className} (Tuần ${rec.week})`, `Từ [${oldSummary}] → [${newSummary}]`);
+  persistState();
+  closeModal(`editRecordModal`);
+  renderAllViews();
+  showToast(`Đã cập nhật bản ghi và tính lại điểm tuần ${rec.week}.`, `success`);
+}
+
+function deleteRecord(recId, btnEl) {
+  const user = getCurrentUser();
+  const rec = appState.records.find(r => r.id === recId);
+  if (!rec) return;
+  if (!canModifyRecord(user, rec)) {
+    showToast(`Bạn cần đăng nhập tài khoản quản trị, GVBM hoặc chính người chấm để xóa bản ghi này.`, `warning`);
+    if (!user) openLoginModal();
+    return;
+  }
+
+  if (btnEl && btnEl.dataset.armed !== `true`) {
+    btnEl.dataset.armed = `true`;
+    btnEl.textContent = `Xác nhận xóa`;
+    btnEl.className = `btn btn-danger btn-sm`;
+    setTimeout(() => {
+      if (btnEl && btnEl.isConnected && btnEl.dataset.armed === `true`) {
+        btnEl.dataset.armed = `false`;
+        btnEl.innerHTML = `<i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>`;
+        btnEl.className = `btn btn-ghost btn-sm`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+    }, 3500);
+    return;
+  }
+
+  appState.records = appState.records.filter(r => r.id !== recId);
+  if (!appState.deletedRecordIds.includes(recId)) {
+    appState.deletedRecordIds.push(recId);
+  }
+  addAuditLog(`XÓA BẢN GHI`, `${rec.className} (Tuần ${rec.week})`, `Xóa: ${rec.title} (${rec.pts * (rec.count || 1)}đ)`);
+  persistState();
+  renderAllViews();
+  showToast(`Đã xóa bản ghi và tự động tính lại bảng xếp hạng.`, `warning`);
+}
+
+/* --- SỔ ĐẦU BÀI --- */
+function getWeekSdbMap(week) {
+  const wKey = String(week);
+  if (!appState.sdbByWeek[wKey]) {
+    appState.sdbByWeek[wKey] = {};
+  }
+  return appState.sdbByWeek[wKey];
+}
+
+function updateClassSdb(className) {
+  const user = getCurrentUser();
+  if (!canEditSdbClass(user, className)) {
+    showToast(`Vui lòng đăng nhập tài khoản GVCN ${className}, GVBM hoặc Ban Thi Đua để cập nhật Sổ đầu bài.`, `warning`);
+    renderSdbTable();
+    if (!user) openLoginModal();
+    return;
+  }
+  const row = document.querySelector(`tr[data-sdb-class="${className}"]`);
+  if (!row) return;
+
+  const submitted = row.querySelector(`.sdb-sub-check`).checked;
+  const avgInput = row.querySelector(`.sdb-avg-input`);
+  const zeroInput = row.querySelector(`.sdb-zero-input`);
+  const noteInput = row.querySelector(`.sdb-note-input`);
+
+  let avg = parseFloat(avgInput.value) || 0;
+  if (avg < 0) avg = 0;
+  if (avg > 10) avg = 10;
+  avg = Math.round(avg);
+  const zeroPeriods = Math.max(0, parseInt(zeroInput.value, 10) || 0);
+  const note = (noteInput.value || ``).trim();
+
+  const weekMap = getWeekSdbMap(appState.currentWeek);
+  weekMap[className] = {
+    avg: submitted ? avg : 0,
+    submitted,
+    zeroPeriods,
+    note,
+    updatedAt: new Date().toISOString()
+  };
+
+  addAuditLog(`CẬP NHẬT SĐB`, `${className} (Tuần ${appState.currentWeek})`, `Nộp: ${submitted ? `Có` : `Không`}, ĐTB: ${submitted ? avg : 0}đ, Tiết 0đ: ${zeroPeriods}`);
+  persistState();
+  renderAllViews();
+  showToast(`Đã cập nhật SĐB lớp ${className} Tuần ${appState.currentWeek}: +${submitted ? avg : 0}đ`, `success`);
+}
+
+/* --- SCORE ENGINE & CLASSIFICATION --- */
+function calculateCompetitionData() {
+  const week = Number(appState.currentWeek);
+  const weekSdb = getWeekSdbMap(week);
+  const classScores = {};
+
+  appState.classes.forEach(c => {
+    classScores[c.name] = {
+      className: c.name,
+      grade: c.grade,
+      gvcn: c.gvcn,
+      baseline: 100,
+      minusCC: 0,
+      minusTP: 0,
+      minusNN: 0,
+      bonus: 0,
+      sdbScore: 0,
+      totalMinus: 0,
+      finalScore: 100,
+      records: [],
+      rank: 0,
+      gradeRank: 0,
+      classification: `Tốt`,
+      specialStatus: ``
+    };
+  });
+
+  const deletedSet = new Set(appState.deletedRecordIds || []);
+  appState.records
+    .filter(r => Number(r.week) === week && !deletedSet.has(r.id))
+    .forEach(r => {
+      const target = classScores[r.className];
+      if (!target) return;
+      target.records.push(r);
+      const pts = (Number(r.pts) || 0) * (Number(r.count) || 1);
+      if (pts < 0) {
+        const absPts = Math.abs(pts);
+        if (r.category === `chuyen-can`) target.minusCC += absPts;
+        else if (r.category === `tac-phong`) target.minusTP += absPts;
+        else target.minusNN += absPts;
+      } else if (pts > 0) {
+        target.bonus += pts;
+      }
+    });
+
+  appState.classes.forEach(c => {
+    const data = classScores[c.name];
+    const sdbInfo = weekSdb[c.name] || getDefaultSdbEntry();
+    data.sdbScore = sdbInfo.submitted ? Math.round(Number(sdbInfo.avg) || 0) : 0;
+    data.totalMinus = data.minusCC + data.minusTP + data.minusNN;
+    data.finalScore = data.baseline - data.totalMinus + data.bonus + data.sdbScore;
+
+    if (data.finalScore >= 105) data.classification = `Xuất sắc`;
+    else if (data.finalScore >= 95) data.classification = `Tốt`;
+    else if (data.finalScore >= 80) data.classification = `Khá`;
+    else if (data.finalScore >= 65) data.classification = `Trung bình`;
+    else if (data.finalScore >= 0) data.classification = `Yếu`;
+    else data.classification = `Điểm âm`;
+  });
+
+  const sortedAll = Object.values(classScores).sort((a, b) => {
+    if (b.finalScore !== a.finalScore) return b.finalScore - a.finalScore;
+    if (b.sdbScore !== a.sdbScore) return b.sdbScore - a.sdbScore;
+    return a.totalMinus - b.totalMinus;
+  });
+
+  sortedAll.forEach((item, idx) => { item.rank = idx + 1; });
+
+  const grades = Array.from(new Set(appState.classes.map(c => c.grade)));
+  grades.forEach(g => {
+    sortedAll.filter(c => c.grade === g).forEach((item, idx) => {
+      item.gradeRank = idx + 1;
+    });
+  });
+
+  const lowestOverall = sortedAll[sortedAll.length - 1];
+  sortedAll.forEach(item => {
+    if (item.rank === 1) {
+      item.specialStatus = `NHẤT TUẦN • NHẬN CỜ THI ĐUA`;
+    } else if (item.finalScore < 0) {
+      item.specialStatus = `ĐIỂM ÂM • LAO ĐỘNG CÔNG ÍCH BGĐ & ĐOÀN`;
+    } else if (lowestOverall && item.className === lowestOverall.className) {
+      if (item.finalScore >= 70) {
+        item.specialStatus = `HẠNG CHÓT • ĐẠT ≥70Đ: MIỄN LAO ĐỘNG`;
+      } else {
+        item.specialStatus = `HẠNG CHÓT • LAO ĐỘNG GIỜ RA CHƠI`;
+      }
+    } else if (item.finalScore < 70) {
+      item.specialStatus = `CẦN CHẤN CHỈNH NỀ NẾP`;
+    } else {
+      item.specialStatus = `HOÀN THÀNH TỐT THI ĐUA`;
+    }
+  });
+
+  return { all: sortedAll, byClass: classScores };
+}
+
+/* --- RENDER ALL VIEWS --- */
+function renderAllViews() {
+  renderSessionBar();
+  syncClassSelectors();
+  const compData = calculateCompetitionData();
+  renderKpis(compData);
+  renderLeaderboard(compData);
+  renderLogTable();
+  renderSdbTable();
+  renderDynamicRulesView();
+  renderAdminViews();
+  if (window.lucide && typeof window.lucide.createIcons === `function`) {
+    window.lucide.createIcons();
+  }
+}
+
+function renderKpis(compData) {
+  const all = compData.all;
+  if (all.length === 0) return;
+  const top = all[0];
+  const bottom = all[all.length - 1];
+  const avgScore = (all.reduce((acc, c) => acc + c.finalScore, 0) / all.length).toFixed(1);
+  const deletedSet = new Set(appState.deletedRecordIds || []);
+  const weekRecords = appState.records.filter(r => Number(r.week) === Number(appState.currentWeek) && !deletedSet.has(r.id));
+  let totalDeductions = 0;
+  weekRecords.forEach(r => {
+    const p = (Number(r.pts) || 0) * (Number(r.count) || 1);
+    if (p < 0) totalDeductions += Math.abs(p);
+  });
+
+  document.getElementById(`kpiTopClass`).textContent = top.className;
+  document.getElementById(`kpiTopScore`).innerHTML = `<strong>${top.finalScore}đ</strong> &bull; GVCN: ${escapeHtml(top.gvcn)}`;
+  document.getElementById(`kpiAverageScore`).textContent = avgScore;
+  document.getElementById(`kpiTotalViolations`).textContent = String(weekRecords.length);
+  document.getElementById(`kpiTotalDeductions`).textContent = `Tổng trừ: -${totalDeductions}đ • Tuần ${appState.currentWeek}`;
+  document.getElementById(`kpiBottomClass`).textContent = bottom.className;
+
+  if (bottom.finalScore >= 70) {
+    document.getElementById(`kpiBottomStatus`).innerHTML = `<strong>${bottom.finalScore}đ</strong> &bull; <span class="tag-labor-exempt">Miễn LĐ (&ge;70đ)</span>`;
+  } else {
+    document.getElementById(`kpiBottomStatus`).innerHTML = `<strong>${bottom.finalScore}đ</strong> &bull; <span class="tag-labor-required">Lao động công ích</span>`;
+  }
+}
+
+function renderLeaderboard(compData) {
+  const tbody = document.getElementById(`leaderboardTableBody`);
+  if (!tbody) return;
+  tbody.innerHTML = ``;
+
+  let list = compData.all;
+  if (appState.currentLeaderboardFilter !== `ALL`) {
+    list = list.filter(c => c.grade === appState.currentLeaderboardFilter);
+  }
+
+  list.forEach(item => {
+    const tr = document.createElement(`tr`);
+    let rankHtml = `<span>${item.rank}</span>`;
+    if (item.rank === 1) {
+      rankHtml = `<span class="badge-rank-1"><i data-lucide="flag" style="width: 12px; height: 12px;"></i> 1</span>`;
+    } else if (item.rank <= 3) {
+      rankHtml = `<span class="badge-rank-top">${item.rank}</span>`;
+    }
+
+    let classifClass = `status-tot`;
+    if (item.classification === `Xuất sắc`) classifClass = `status-xuat-sac`;
+    else if (item.classification === `Tốt`) classifClass = `status-tot`;
+    else if (item.classification === `Khá`) classifClass = `status-kha`;
+    else if (item.classification === `Trung bình`) classifClass = `status-trung-binh`;
+    else if (item.classification === `Yếu`) classifClass = `status-yeu`;
+    else if (item.classification === `Điểm âm`) classifClass = `status-am`;
+
+    let statusHtml = `<span class="mono-muted">Đạt chuẩn thi đua</span>`;
+    if (item.rank === 1) {
+      statusHtml = `<span class="badge-rank-1">Nhận Cờ Thi Đua Tuần</span>`;
+    } else if (item.finalScore < 0) {
+      statusHtml = `<span class="tag-labor-required">Điểm âm: LĐ công ích BGĐ</span>`;
+    } else if (item.specialStatus.includes(`MIỄN LAO ĐỘNG`)) {
+      statusHtml = `<span class="tag-labor-exempt">Hạng chót (&ge;70đ): Miễn LĐ</span>`;
+    } else if (item.specialStatus.includes(`LAO ĐỘNG GIỜ RA CHƠI`)) {
+      statusHtml = `<span class="tag-labor-required">Hạng chót: LĐ giờ ra chơi</span>`;
+    }
+
+    tr.innerHTML = `
+      <td style="text-align: center;"><div class="rank-cell">${rankHtml}</div></td>
+      <td><strong>${escapeHtml(item.className)}</strong></td>
+      <td><span class="mono-muted">K${escapeHtml(item.grade)}</span></td>
+      <td>${escapeHtml(item.gvcn)}</td>
+      <td class="table-num">${item.baseline}</td>
+      <td class="table-num" style="color: ${item.minusCC > 0 ? `var(--error)` : `inherit`};">-${item.minusCC}</td>
+      <td class="table-num" style="color: ${item.minusTP > 0 ? `var(--error)` : `inherit`};">-${item.minusTP}</td>
+      <td class="table-num" style="color: ${item.minusNN > 0 ? `var(--error)` : `inherit`};">-${item.minusNN}</td>
+      <td class="table-num" style="color: ${item.bonus > 0 ? `var(--tertiary)` : `inherit`};">+${item.bonus}</td>
+      <td class="table-num">+${item.sdbScore}</td>
+      <td class="table-num total-col-cell" style="color: ${item.finalScore < 0 ? `var(--error)` : `inherit`};">${item.finalScore}</td>
+      <td style="text-align: center;"><span class="status-badge ${classifClass}">${item.classification}</span></td>
+      <td>${statusHtml}</td>
+      <td style="text-align: center;" class="no-print">
+        <button class="btn btn-ghost btn-sm" onclick="openClassDetailModal('${escapeHtml(item.className)}')" title="Xem phiếu điểm chi tiết">
+          <i data-lucide="eye" style="width: 14px; height: 14px;"></i>
+          <span>Xem</span>
+        </button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderLogTable() {
+  const tbody = document.getElementById(`logTableBody`);
+  const badge = document.getElementById(`logCounterBadge`);
+  if (!tbody) return;
+  tbody.innerHTML = ``;
+
+  const deletedSet = new Set(appState.deletedRecordIds || []);
+  let records = appState.records.filter(r => Number(r.week) === Number(appState.currentWeek) && !deletedSet.has(r.id));
+  if (appState.currentLogClassFilter !== `ALL`) {
+    records = records.filter(r => r.className === appState.currentLogClassFilter);
+  }
+  if (appState.currentLogDayFilter !== `ALL`) {
+    records = records.filter(r => String(r.day) === String(appState.currentLogDayFilter));
+  }
+
+  if (badge) badge.textContent = `${records.length} LƯỢT`;
+
+  if (records.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" style="text-align: center; padding: var(--space-lg); color: var(--on-surface-variant);">
+          Chưa có bản ghi nào phù hợp bộ lọc trong Tuần ${appState.currentWeek}. Hãy dùng biểu mẫu bên trái để ghi nhận lỗi hoặc điểm cộng.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  const dayNames = { '2': `Thứ 2`, '3': `Thứ 3`, '4': `Thứ 4`, '5': `Thứ 5`, '6': `Thứ 6`, '7': `Thứ 7` };
+  const user = getCurrentUser();
+
+  records.slice().reverse().forEach(r => {
+    const tr = document.createElement(`tr`);
+    const totalPts = (Number(r.pts) || 0) * (Number(r.count) || 1);
+    const isPlus = totalPts > 0;
+    const ptsClass = isPlus ? `pts-plus` : (totalPts === 0 ? `pts-zero` : `pts-minus`);
+    const ptsSign = isPlus ? `+` : ``;
+    const editCount = (r.editHistory || []).length;
+    const canModify = canModifyRecord(user, r);
+
+    tr.innerHTML = `
+      <td>
+        <div style="font-family: var(--font-label); font-weight: 500;">${dayNames[r.day] || `Thứ ${r.day}`}</div>
+        <div class="mono-muted">${escapeHtml(r.session)}</div>
+      </td>
+      <td><strong>${escapeHtml(r.className)}</strong></td>
+      <td>
+        <div style="font-weight: 500;">${escapeHtml(r.title)}</div>
+        ${(r.count || 1) > 1 ? `<div class="mono-muted">Số lượng: ${r.count} lượt</div>` : ``}
+      </td>
+      <td class="table-num">
+        <span class="rule-item-pts ${ptsClass}">${ptsSign}${totalPts}đ</span>
+      </td>
+      <td>
+        <div style="font-weight: 500;">${escapeHtml(r.studentName || `-`)}</div>
+        ${r.note ? `<div class="mono-muted">${escapeHtml(r.note)}</div>` : ``}
+      </td>
+      <td>
+        <div class="mono-muted">${escapeHtml(r.verifier)}</div>
+        ${editCount > 0 ? `<div class="mono-muted" style="color: var(--primary);">Đã sửa ${editCount} lần</div>` : ``}
+      </td>
+      <td style="text-align: center; white-space: nowrap;">
+        <button class="btn btn-ghost btn-sm" onclick="openEditRecordModal('${escapeHtml(r.id)}')" title="${canModify ? `Chỉnh sửa bản ghi` : `Đăng nhập để sửa`}">
+          <i data-lucide="edit-2" style="width: 14px; height: 14px;"></i>
+        </button>
+        <button class="btn btn-ghost btn-sm" style="color: var(--error);" onclick="deleteRecord('${escapeHtml(r.id)}', this)" title="${canModify ? `Xóa bản ghi` : `Đăng nhập để xóa`}">
+          <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+        </button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderSdbTable() {
+  const tbody = document.getElementById(`sdbTableBody`);
+  if (!tbody) return;
+  tbody.innerHTML = ``;
+  const weekSdb = getWeekSdbMap(appState.currentWeek);
+  const user = getCurrentUser();
+
+  appState.classes.forEach(c => {
+    const sdb = weekSdb[c.name] || getDefaultSdbEntry();
+    const canEdit = canEditSdbClass(user, c.name);
+    const tr = document.createElement(`tr`);
+    tr.setAttribute(`data-sdb-class`, c.name);
+
+    tr.innerHTML = `
+      <td><strong>${escapeHtml(c.name)}</strong></td>
+      <td><span class="mono-muted">Khối ${escapeHtml(c.grade)}</span></td>
+      <td>${escapeHtml(c.gvcn)}</td>
+      <td>
+        <label style="display: flex; align-items: center; gap: var(--space-xs); cursor: pointer;">
+          <input type="checkbox" class="sdb-sub-check" ${sdb.submitted ? `checked` : ``} ${canEdit ? `` : `disabled`} onchange="updateClassSdb('${escapeHtml(c.name)}')">
+          <span style="font-size: 0.85rem;">${sdb.submitted ? `Đã nộp sổ` : `Không nộp (0đ)`}</span>
+        </label>
+      </td>
+      <td class="table-num">
+        <input type="number" class="number-input sdb-avg-input" style="width: 80px; text-align: right;" min="0" max="10" step="1" value="${sdb.avg}" ${canEdit ? `` : `disabled`} onchange="updateClassSdb('${escapeHtml(c.name)}')">
+      </td>
+      <td class="table-num" style="font-weight: 700; color: var(--primary);">
+        +${sdb.submitted ? Math.round(Number(sdb.avg) || 0) : 0} đ
+      </td>
+      <td>
+        <input type="number" class="number-input sdb-zero-input" style="width: 72px;" min="0" max="30" value="${sdb.zeroPeriods || 0}" ${canEdit ? `` : `disabled`} onchange="updateClassSdb('${escapeHtml(c.name)}')">
+      </td>
+      <td>
+        <input type="text" class="text-input sdb-note-input" style="width: 100%; min-width: 180px;" value="${escapeHtml(sdb.note || ``)}" ${canEdit ? `` : `disabled`} placeholder="Nhận xét tiết học..." onchange="updateClassSdb('${escapeHtml(c.name)}')">
+      </td>
+      <td style="text-align: center;">
+        <button class="btn btn-ghost btn-sm" ${canEdit ? `` : `disabled`} onclick="updateClassSdb('${escapeHtml(c.name)}')" title="Lưu điểm SĐB">
+          <i data-lucide="check" style="width: 14px; height: 14px; color: var(--tertiary);"></i>
+        </button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderDynamicRulesView() {
+  const container = document.getElementById(`dynamicRulesView`);
+  const badge = document.getElementById(`rulesCountLabel`);
+  if (!container) return;
+  if (badge) badge.textContent = `${appState.rules.length} ĐIỀU KHOẢN`;
+
+  const catOrder = [`chuyen-can`, `tac-phong`, `ne-nep`, `doan`, `sdb`, `sao-do`, `diem-cong`];
+  let html = ``;
+  catOrder.forEach(cat => {
+    const items = appState.rules.filter(r => r.cat === cat);
+    if (items.length === 0) return;
+    html += `
+      <div class="rule-card">
+        <h4>${escapeHtml(CATEGORY_LABELS[cat] || cat)}</h4>
+        <table class="rule-table-compact">
+          <tbody>
+            ${items.map(r => {
+              const cls = r.pts > 0 ? `pts-plus` : (r.pts === 0 ? `pts-zero` : `pts-minus`);
+              const txt = r.pts > 0 ? `+${r.pts}đ` : `${r.pts}đ`;
+              return `
+                <tr>
+                  <td>
+                    <div>${escapeHtml(r.name)}</div>
+                    ${r.note ? `<div class="mono-muted">${escapeHtml(r.note)}</div>` : ``}
+                  </td>
+                  <td class="table-num" style="width: 70px;"><span class="rule-item-pts ${cls}">${txt}</span></td>
+                </tr>
+              `;
+            }).join(``)}
+          </tbody>
+        </table>
+      </div>
+    `;
+  });
+  container.innerHTML = html;
+}
+
+/* --- MODAL: CLASS DETAIL --- */
+function openClassDetailModal(className) {
+  const compData = calculateCompetitionData();
+  const data = compData.byClass[className];
+  if (!data) return;
+  const sdb = getWeekSdbMap(appState.currentWeek)[className] || getDefaultSdbEntry();
+
+  document.getElementById(`modalClassTitle`).textContent = `Phiếu Điểm Thi Đua Lớp ${className} - Tuần ${appState.currentWeek}`;
+  document.getElementById(`modalClassSub`).innerHTML = `KHỐI ${escapeHtml(data.grade)} &bull; GVCN: ${escapeHtml(data.gvcn)} &bull; HẠNG ${data.rank}/${appState.classes.length} &bull; XẾP LOẠI: ${data.classification.toUpperCase()}`;
+
+  const dayNames = { '2': `Thứ Hai`, '3': `Thứ Ba`, '4': `Thứ Tư`, '5': `Thứ Năm`, '6': `Thứ Sáu`, '7': `Thứ Bảy` };
+  let logsHtml = ``;
+  if (data.records.length === 0) {
+    logsHtml = `<div class="inline-msg">Lớp không có ghi nhận vi phạm hay điểm cộng nào trong tuần.</div>`;
+  } else {
+    logsHtml = `
+      <table class="carbon-table" style="font-size: 0.85rem;">
+        <thead>
+          <tr>
+            <th>Thứ</th>
+            <th>Thời điểm</th>
+            <th>Nội dung biên bản</th>
+            <th class="table-num">Điểm</th>
+            <th>Học sinh / Minh chứng</th>
+            <th>Xác nhận</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${data.records.map(r => {
+            const totalPts = (Number(r.pts) || 0) * (Number(r.count) || 1);
+            const isPlus = totalPts > 0;
+            const ptsClass = isPlus ? `pts-plus` : (totalPts === 0 ? `pts-zero` : `pts-minus`);
+            return `
+              <tr>
+                <td>${dayNames[r.day] || r.day}</td>
+                <td>${escapeHtml(r.session)}</td>
+                <td><strong>${escapeHtml(r.title)}</strong></td>
+                <td class="table-num"><span class="rule-item-pts ${ptsClass}">${isPlus ? `+` : ``}${totalPts}đ</span></td>
+                <td>${escapeHtml(r.studentName || `-`)} ${r.note ? `<span class="mono-muted">(${escapeHtml(r.note)})</span>` : ``}</td>
+                <td>${escapeHtml(r.verifier)}</td>
+              </tr>
+            `;
+          }).join(``)}
+        </tbody>
+      </table>
+    `;
+  }
+
+  document.getElementById(`modalClassBody`).innerHTML = `
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr)); gap: var(--space-sm); margin-bottom: var(--space-md);">
+      <div class="panel-box" style="margin: 0;"><div class="mono-muted">ĐIỂM GỐC</div><div style="font-size: 1.35rem; font-family: var(--font-label);">100</div></div>
+      <div class="panel-box" style="margin: 0;"><div class="mono-muted" style="color: var(--error);">- CHUYÊN CẦN</div><div style="font-size: 1.35rem; font-family: var(--font-label); color: var(--error);">-${data.minusCC}</div></div>
+      <div class="panel-box" style="margin: 0;"><div class="mono-muted" style="color: var(--error);">- TÁC PHONG</div><div style="font-size: 1.35rem; font-family: var(--font-label); color: var(--error);">-${data.minusTP}</div></div>
+      <div class="panel-box" style="margin: 0;"><div class="mono-muted" style="color: var(--error);">- NỀN NẾP/ĐOÀN</div><div style="font-size: 1.35rem; font-family: var(--font-label); color: var(--error);">-${data.minusNN}</div></div>
+      <div class="panel-box" style="margin: 0;"><div class="mono-muted" style="color: var(--tertiary);">+ ĐIỂM CỘNG</div><div style="font-size: 1.35rem; font-family: var(--font-label); color: var(--tertiary);">+${data.bonus}</div></div>
+      <div class="panel-box" style="margin: 0;"><div class="mono-muted" style="color: var(--primary);">+ ĐTB SĐB</div><div style="font-size: 1.35rem; font-family: var(--font-label); color: var(--primary);">+${data.sdbScore}</div></div>
+      <div class="panel-box" style="margin: 0; background: var(--surface-container-high);"><div class="mono-muted"><strong>TỔNG ĐIỂM</strong></div><div style="font-size: 1.45rem; font-family: var(--font-label); font-weight: 700;">${data.finalScore}</div></div>
+    </div>
+    <div class="inline-msg" style="margin-bottom: var(--space-md);">
+      <strong>Diễn giải:</strong> 100 - ${data.totalMinus} (Trừ) + ${data.bonus} (Cộng) + ${data.sdbScore} (SĐB ${sdb.submitted ? `đã nộp` : `chưa nộp`}) = <strong>${data.finalScore} điểm</strong> &bull; <strong>Chế độ:</strong> ${escapeHtml(data.specialStatus)}
+    </div>
+    <h4 style="margin: 0 0 var(--space-sm) 0;">Chi Tiết Biên Bản Trong Tuần:</h4>
+    <div class="table-container">${logsHtml}</div>
+    <div style="margin-top: var(--space-md); padding: var(--space-md); border: 1px dashed var(--outline); display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-md); font-size: 0.85rem;">
+      <div><strong>Sao đỏ trực</strong><br><br><em>(Ký xác nhận)</em></div>
+      <div><strong>Lớp trưởng / Bí thư chi đoàn</strong><br><br><em>(Xác nhận biên bản 24h)</em></div>
+      <div><strong>GVCN: ${escapeHtml(data.gvcn)}</strong><br><br><em>(Ký duyệt)</em></div>
+    </div>
+  `;
+  openModal(`classDetailModal`);
+}
+
+/* --- ADMIN MANAGEMENT: CLASSES, RULES, ACCOUNTS, SYNC, AUDIT --- */
+function renderAdminViews() {
+  const user = getCurrentUser();
+  const banner = document.getElementById(`adminAccessBanner`);
+  const isAllowed = canManageAdmin(user);
+  if (banner) {
+    if (!user) {
+      banner.innerHTML = `<div class="inline-msg warning" style="margin-top: 0; margin-bottom: var(--space-md);">Bạn đang ở chế độ Xem. Vui lòng <button class="btn btn-primary btn-sm" style="margin-left: var(--space-xs);" onclick="openLoginModal()">Đăng nhập Admin / TLTN / Bí thư</button> để thêm/sửa/xóa lớp học, quy chế, quản lý 35 tài khoản và đồng bộ Google Sheets.</div>`;
+    } else if (!isAllowed) {
+      banner.innerHTML = `<div class="inline-msg warning" style="margin-top: 0; margin-bottom: var(--space-md);">Tài khoản <strong>${escapeHtml(user.fullName)}</strong> (${escapeHtml(ROLE_LABELS[user.role] || user.role)}) chỉ được phép xem cấu hình quản trị. Cần quyền Admin, Bí thư Đoàn hoặc Trợ lý Thanh niên để chỉnh sửa.</div>`;
+    } else {
+      banner.innerHTML = ``;
+    }
+  }
+
+  renderAdminClassesTable();
+  renderAdminRulesTable();
+  renderAccountsTable();
+  renderAuditLogsTable();
+  renderSyncLogList();
+}
+
+function renderAdminClassesTable() {
+  const tbody = document.getElementById(`adminClassTableBody`);
+  const badge = document.getElementById(`adminClassTotalBadge`);
+  if (!tbody) return;
+  if (badge) badge.textContent = `${appState.classes.length} LỚP`;
+
+  const user = getCurrentUser();
+  const canEdit = canManageAdmin(user);
+  tbody.innerHTML = ``;
+
+  appState.classes.forEach(c => {
+    const slug = c.name.toLowerCase();
+    const tr = document.createElement(`tr`);
+    tr.innerHTML = `
+      <td><strong>${escapeHtml(c.name)}</strong></td>
+      <td><span class="mono-muted">Khối ${escapeHtml(c.grade)}</span></td>
+      <td>${escapeHtml(c.gvcn)}</td>
+      <td><span class="mono-muted">gvcn_${escapeHtml(slug)} / saodo_${escapeHtml(slug)}</span></td>
+      <td style="text-align: center; white-space: nowrap;">
+        <button class="btn btn-ghost btn-sm" ${canEdit ? `` : `disabled`} onclick="startEditClass('${escapeHtml(c.name)}')" title="Sửa lớp &amp; GVCN">
+          <i data-lucide="edit-2" style="width: 14px; height: 14px;"></i>
+        </button>
+        <button class="btn btn-ghost btn-sm" style="color: var(--error);" ${canEdit ? `` : `disabled`} onclick="deleteClass('${escapeHtml(c.name)}', this)" title="Xóa lớp">
+          <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+        </button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function startEditClass(className) {
+  const cls = appState.classes.find(c => c.name === className);
+  if (!cls) return;
+  document.getElementById(`editClassOldName`).value = cls.name;
+  document.getElementById(`manageClassGrade`).value = cls.grade;
+  document.getElementById(`manageClassName`).value = cls.name;
+  document.getElementById(`manageClassGvcn`).value = cls.gvcn;
+  document.getElementById(`classFormTitle`).textContent = `Chỉnh Sửa Lớp ${cls.name}`;
+  document.getElementById(`classFormSubmitText`).textContent = `Cập Nhật Lớp & Đồng Bộ TK`;
+}
+
+function resetClassManageForm() {
+  const form = document.getElementById(`classManageForm`);
+  if (form) form.reset();
+  document.getElementById(`editClassOldName`).value = ``;
+  document.getElementById(`classFormTitle`).textContent = `Thêm Lớp Học Mới`;
+  document.getElementById(`classFormSubmitText`).textContent = `Thêm Lớp & Tạo Tài Khoản`;
+  const msg = document.getElementById(`classFormMessage`);
+  if (msg) msg.innerHTML = ``;
+}
+
+function handleClassSave(e) {
+  e.preventDefault();
+  const user = getCurrentUser();
+  const msg = document.getElementById(`classFormMessage`);
+  if (!canManageAdmin(user)) {
+    if (msg) msg.innerHTML = `<div class="inline-msg error">Chỉ Admin, Bí thư Đoàn hoặc TLTN mới có quyền quản lý lớp học.</div>`;
+    return;
+  }
+
+  const oldName = document.getElementById(`editClassOldName`).value.trim();
+  const grade = document.getElementById(`manageClassGrade`).value;
+  const newName = document.getElementById(`manageClassName`).value.trim().toUpperCase();
+  const gvcn = document.getElementById(`manageClassGvcn`).value.trim();
+  const now = new Date().toISOString();
+
+  if (!newName || !gvcn) {
+    if (msg) msg.innerHTML = `<div class="inline-msg error">Vui lòng nhập đầy đủ tên lớp và họ tên GVCN.</div>`;
+    return;
+  }
+
+  if (!oldName) {
+    if (appState.classes.some(c => c.name.toUpperCase() === newName)) {
+      if (msg) msg.innerHTML = `<div class="inline-msg error">Lớp ${escapeHtml(newName)} đã tồn tại.</div>`;
+      return;
+    }
+    appState.classes.push({ name: newName, grade, gvcn, updatedAt: now });
+    const slug = newName.toLowerCase();
+    if (!appState.accounts.some(a => a.username === `gvcn_${slug}`)) {
+      appState.accounts.push({
+        username: `gvcn_${slug}`,
+        phone: ``,
+        fullName: `GVCN ${newName} (${gvcn})`,
+        role: `gvcn`,
+        roleTitle: `GVCN Lớp ${newName}`,
+        assignedClass: newName,
+        password: `gvcn123`,
+        defaultPassword: `gvcn123`,
+        mustChangePassword: true,
+        locked: false,
+        updatedAt: now
+      });
+    }
+    if (!appState.accounts.some(a => a.username === `saodo_${slug}`)) {
+      appState.accounts.push({
+        username: `saodo_${slug}`,
+        phone: ``,
+        fullName: `Sao Đỏ Lớp ${newName}`,
+        role: `saodo`,
+        roleTitle: `Sao Đỏ Lớp ${newName}`,
+        assignedClass: newName,
+        password: `saodo123`,
+        defaultPassword: `saodo123`,
+        mustChangePassword: true,
+        locked: false,
+        updatedAt: now
+      });
+    }
+    addAuditLog(`THÊM LỚP`, newName, `Khối ${grade}, GVCN ${gvcn}. Tạo sẵn gvcn_${slug} & saodo_${slug}`);
+    if (msg) msg.innerHTML = `<div class="inline-msg success">Đã thêm lớp ${escapeHtml(newName)} và sinh 2 tài khoản gvcn_${escapeHtml(slug)}, saodo_${escapeHtml(slug)}.</div>`;
+  } else {
+    if (oldName !== newName && appState.classes.some(c => c.name.toUpperCase() === newName)) {
+      if (msg) msg.innerHTML = `<div class="inline-msg error">Tên lớp mới ${escapeHtml(newName)} bị trùng với lớp khác.</div>`;
+      return;
+    }
+    const target = appState.classes.find(c => c.name === oldName);
+    if (!target) return;
+    target.name = newName;
+    target.grade = grade;
+    target.gvcn = gvcn;
+    target.updatedAt = now;
+
+    // Update records, SDB across weeks, and class accounts
+    appState.records.forEach(r => {
+      if (r.className === oldName) {
+        r.className = newName;
+        r.grade = grade;
+        r.updatedAt = now;
+      }
+    });
+    Object.keys(appState.sdbByWeek).forEach(wk => {
+      const map = appState.sdbByWeek[wk];
+      if (map && map[oldName] && oldName !== newName) {
+        map[newName] = map[oldName];
+        delete map[oldName];
+      }
+    });
+
+    const oldSlug = oldName.toLowerCase();
+    const newSlug = newName.toLowerCase();
+    const gvcnAcc = appState.accounts.find(a => a.username === `gvcn_${oldSlug}` || (a.role === `gvcn` && a.assignedClass === oldName));
+    if (gvcnAcc) {
+      gvcnAcc.username = `gvcn_${newSlug}`;
+      gvcnAcc.fullName = `GVCN ${newName} (${gvcn})`;
+      gvcnAcc.roleTitle = `GVCN Lớp ${newName}`;
+      gvcnAcc.assignedClass = newName;
+      gvcnAcc.updatedAt = now;
+    }
+    const sdAcc = appState.accounts.find(a => a.username === `saodo_${oldSlug}` || (a.role === `saodo` && a.assignedClass === oldName));
+    if (sdAcc) {
+      sdAcc.username = `saodo_${newSlug}`;
+      sdAcc.fullName = `Sao Đỏ Lớp ${newName}`;
+      sdAcc.roleTitle = `Sao Đỏ Lớp ${newName}`;
+      sdAcc.assignedClass = newName;
+      sdAcc.updatedAt = now;
+    }
+
+    addAuditLog(`SỬA LỚP`, `${oldName} → ${newName}`, `Khối ${grade}, GVCN: ${gvcn}`);
+    if (msg) msg.innerHTML = `<div class="inline-msg success">Đã cập nhật lớp ${escapeHtml(newName)} và đồng bộ bảng điểm + tài khoản.</div>`;
+  }
+
+  persistState();
+  resetClassManageForm();
+  renderAllViews();
+  showToast(`Đã lưu thông tin lớp ${newName}.`, `success`);
+}
+
+function deleteClass(className, btnEl) {
+  const user = getCurrentUser();
+  if (!canManageAdmin(user)) return;
+  if (appState.classes.length <= 1) {
+    showToast(`Cần giữ lại ít nhất 1 lớp trong hệ thống.`, `warning`);
+    return;
+  }
+  if (btnEl && btnEl.dataset.armed !== `true`) {
+    btnEl.dataset.armed = `true`;
+    btnEl.textContent = `Xóa?`;
+    btnEl.className = `btn btn-danger btn-sm`;
+    setTimeout(() => {
+      if (btnEl && btnEl.isConnected && btnEl.dataset.armed === `true`) {
+        btnEl.dataset.armed = `false`;
+        btnEl.innerHTML = `<i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>`;
+        btnEl.className = `btn btn-ghost btn-sm`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+    }, 3500);
+    return;
+  }
+
+  appState.classes = appState.classes.filter(c => c.name !== className);
+  const slug = className.toLowerCase();
+  appState.accounts = appState.accounts.filter(a => a.username !== `gvcn_${slug}` && a.username !== `saodo_${slug}`);
+  if (appState.currentLogClassFilter === className) appState.currentLogClassFilter = `ALL`;
+
+  addAuditLog(`XÓA LỚP`, className, `Đã xóa lớp và 2 tài khoản gvcn_${slug}, saodo_${slug}`);
+  persistState();
+  renderAllViews();
+  showToast(`Đã xóa lớp ${className}.`, `warning`);
+}
+
+/* --- RULE MANAGEMENT --- */
+function renderAdminRulesTable() {
+  const tbody = document.getElementById(`adminRuleTableBody`);
+  const badge = document.getElementById(`adminRuleTotalBadge`);
+  const filterCat = document.getElementById(`adminRuleFilterCat`)?.value || `ALL`;
+  if (!tbody) return;
+  if (badge) badge.textContent = `${appState.rules.length} ĐIỀU KHOẢN`;
+
+  const user = getCurrentUser();
+  const canEdit = canManageAdmin(user);
+  const list = filterCat === `ALL` ? appState.rules : appState.rules.filter(r => r.cat === filterCat);
+  tbody.innerHTML = ``;
+
+  list.forEach(r => {
+    const tr = document.createElement(`tr`);
+    const cls = r.pts > 0 ? `pts-plus` : (r.pts === 0 ? `pts-zero` : `pts-minus`);
+    const ptsText = r.pts > 0 ? `+${r.pts}đ` : `${r.pts}đ`;
+
+    tr.innerHTML = `
+      <td><span class="mono-muted">${escapeHtml(CATEGORY_LABELS[r.cat] || r.cat)}</span></td>
+      <td>
+        <div style="font-weight: 500;">${escapeHtml(r.name)}</div>
+        ${r.note ? `<div class="mono-muted">${escapeHtml(r.note)}</div>` : ``}
+      </td>
+      <td class="table-num"><span class="rule-item-pts ${cls}">${ptsText}</span></td>
+      <td style="text-align: center; white-space: nowrap;">
+        <button class="btn btn-ghost btn-sm" ${canEdit ? `` : `disabled`} onclick="startEditRule('${escapeHtml(r.id)}')" title="Sửa quy chế">
+          <i data-lucide="edit-2" style="width: 14px; height: 14px;"></i>
+        </button>
+        <button class="btn btn-ghost btn-sm" style="color: var(--error);" ${canEdit ? `` : `disabled`} onclick="deleteRule('${escapeHtml(r.id)}', this)" title="Xóa quy chế">
+          <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+        </button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function startEditRule(ruleId) {
+  const rule = appState.rules.find(r => r.id === ruleId);
+  if (!rule) return;
+  document.getElementById(`editRuleId`).value = rule.id;
+  document.getElementById(`manageRuleCat`).value = rule.cat;
+  document.getElementById(`manageRuleName`).value = rule.name;
+  document.getElementById(`manageRulePts`).value = String(rule.pts);
+  if (rule.defaultVerifier) {
+    const sel = document.getElementById(`manageRuleVerifier`);
+    if (sel && Array.from(sel.options).some(o => o.value === rule.defaultVerifier)) {
+      sel.value = rule.defaultVerifier;
+    }
+  }
+  document.getElementById(`manageRuleNote`).value = rule.note || ``;
+  document.getElementById(`ruleFormTitle`).textContent = `Chỉnh Sửa Quy Chế (${rule.id})`;
+  document.getElementById(`ruleFormSubmitText`).textContent = `Cập Nhật Quy Chế`;
+}
+
+function resetRuleManageForm() {
+  const form = document.getElementById(`ruleManageForm`);
+  if (form) form.reset();
+  document.getElementById(`editRuleId`).value = ``;
+  document.getElementById(`ruleFormTitle`).textContent = `Thêm Điều Khoản Quy Chế Mới`;
+  document.getElementById(`ruleFormSubmitText`).textContent = `Lưu Quy Chế`;
+  const msg = document.getElementById(`ruleFormMessage`);
+  if (msg) msg.innerHTML = ``;
+}
+
+function handleRuleSave(e) {
+  e.preventDefault();
+  const user = getCurrentUser();
+  const msg = document.getElementById(`ruleFormMessage`);
+  if (!canManageAdmin(user)) {
+    if (msg) msg.innerHTML = `<div class="inline-msg error">Chỉ Admin, Bí thư Đoàn hoặc TLTN mới có quyền chỉnh sửa quy chế.</div>`;
+    return;
+  }
+
+  const editId = document.getElementById(`editRuleId`).value.trim();
+  const cat = document.getElementById(`manageRuleCat`).value;
+  const name = document.getElementById(`manageRuleName`).value.trim();
+  const pts = parseInt(document.getElementById(`manageRulePts`).value, 10) || 0;
+  const defaultVerifier = document.getElementById(`manageRuleVerifier`).value;
+  const note = document.getElementById(`manageRuleNote`).value.trim();
+  const now = new Date().toISOString();
+
+  if (!name) return;
+
+  if (!editId) {
+    const newRule = {
+      id: `rule-${Date.now().toString(36)}`,
+      cat,
+      name,
+      pts,
+      defaultVerifier,
+      note,
+      updatedAt: now
+    };
+    appState.rules.push(newRule);
+    addAuditLog(`THÊM QUY CHẾ`, CATEGORY_LABELS[cat] || cat, `${name} (${pts > 0 ? `+` : ``}${pts}đ)`);
+    if (msg) msg.innerHTML = `<div class="inline-msg success">Đã thêm quy chế mới và cập nhật biểu mẫu chấm điểm.</div>`;
+  } else {
+    const rule = appState.rules.find(r => r.id === editId);
+    if (!rule) return;
+    rule.cat = cat;
+    rule.name = name;
+    rule.pts = pts;
+    rule.defaultVerifier = defaultVerifier;
+    rule.note = note;
+    rule.updatedAt = now;
+    addAuditLog(`SỬA QUY CHẾ`, editId, `${name} (${pts > 0 ? `+` : ``}${pts}đ)`);
+    if (msg) msg.innerHTML = `<div class="inline-msg success">Đã cập nhật quy chế.</div>`;
+  }
+
+  persistState();
+  resetRuleManageForm();
+  filterRuleCategory(activeDailyCategory);
+  renderAllViews();
+  showToast(`Đã cập nhật danh mục quy chế.`, `success`);
+}
+
+function deleteRule(ruleId, btnEl) {
+  const user = getCurrentUser();
+  if (!canManageAdmin(user)) return;
+  if (btnEl && btnEl.dataset.armed !== `true`) {
+    btnEl.dataset.armed = `true`;
+    btnEl.textContent = `Xóa?`;
+    btnEl.className = `btn btn-danger btn-sm`;
+    setTimeout(() => {
+      if (btnEl && btnEl.isConnected && btnEl.dataset.armed === `true`) {
+        btnEl.dataset.armed = `false`;
+        btnEl.innerHTML = `<i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>`;
+        btnEl.className = `btn btn-ghost btn-sm`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+    }, 3500);
+    return;
+  }
+
+  const removed = appState.rules.find(r => r.id === ruleId);
+  appState.rules = appState.rules.filter(r => r.id !== ruleId);
+  addAuditLog(`XÓA QUY CHẾ`, ruleId, removed ? removed.name : ``);
+  persistState();
+  filterRuleCategory(activeDailyCategory);
+  renderAllViews();
+  showToast(`Đã xóa điều khoản quy chế.`, `warning`);
+}
+
+/* --- ACCOUNT MANAGEMENT (35+ ACCOUNTS) --- */
+function renderAccountsTable() {
+  const tbody = document.getElementById(`adminAccountsTableBody`);
+  const badge = document.getElementById(`adminAccountCountBadge`);
+  if (!tbody) return;
+  if (badge) badge.textContent = `${appState.accounts.length} TÀI KHOẢN`;
+
+  const roleFilter = document.getElementById(`accountRoleFilter`)?.value || `ALL`;
+  const search = (document.getElementById(`accountSearchInput`)?.value || ``).trim().toLowerCase();
+  const curUser = getCurrentUser();
+  const canEdit = canManageAdmin(curUser);
+
+  const filtered = appState.accounts.filter(a => {
+    if (roleFilter !== `ALL` && a.role !== roleFilter) return false;
+    if (search) {
+      const hay = `${a.username} ${a.fullName} ${a.phone || ``} ${a.assignedClass || ``}`.toLowerCase();
+      if (!hay.includes(search)) return false;
+    }
+    return true;
+  });
+
+  tbody.innerHTML = ``;
+  filtered.forEach(a => {
+    const isSelf = curUser && curUser.username === a.username;
+    const tr = document.createElement(`tr`);
+    tr.innerHTML = `
+      <td>
+        <strong>${escapeHtml(a.username)}</strong>
+        ${a.phone ? `<div class="mono-muted">SĐT: ${escapeHtml(a.phone)}</div>` : ``}
+      </td>
+      <td>${escapeHtml(a.fullName)}</td>
+      <td><span class="mono-muted">${escapeHtml(ROLE_LABELS[a.role] || a.role)}</span></td>
+      <td>${a.assignedClass ? `<strong>${escapeHtml(a.assignedClass)}</strong>` : `<span class="mono-muted">Toàn trường</span>`}</td>
+      <td>
+        ${a.locked
+          ? `<span class="status-badge status-yeu">Đã khóa</span>`
+          : `<span class="status-badge status-xuat-sac">Hoạt động</span>`
+        }
+      </td>
+      <td>
+        ${a.mustChangePassword
+          ? `<span class="status-badge status-trung-binh">Chưa đổi MK</span>`
+          : `<span class="status-badge status-tot">Đã đổi MK</span>`
+        }
+      </td>
+      <td style="text-align: center; white-space: nowrap;">
+        <button class="btn btn-ghost btn-sm" ${canEdit && !isSelf ? `` : `disabled`} onclick="toggleLockAccount('${escapeHtml(a.username)}')" title="${a.locked ? `Mở khóa tài khoản` : `Khóa tài khoản`}">
+          <i data-lucide="${a.locked ? `unlock` : `lock`}" style="width: 14px; height: 14px;"></i>
+          <span>${a.locked ? `Mở` : `Khóa`}</span>
+        </button>
+        <button class="btn btn-ghost btn-sm" ${canEdit ? `` : `disabled`} onclick="resetAccountPassword('${escapeHtml(a.username)}', this)" title="Reset về mật khẩu khởi tạo">
+          <i data-lucide="rotate-ccw" style="width: 14px; height: 14px;"></i>
+          <span>Reset MK</span>
+        </button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function toggleLockAccount(username) {
+  const curUser = getCurrentUser();
+  if (!canManageAdmin(curUser)) return;
+  const acc = appState.accounts.find(a => a.username === username);
+  if (!acc || acc.username === curUser.username) return;
+  acc.locked = !acc.locked;
+  acc.updatedAt = new Date().toISOString();
+  addAuditLog(acc.locked ? `KHÓA TÀI KHOẢN` : `MỞ KHÓA TK`, acc.username, `${acc.fullName}`);
+  persistState();
+  renderAllViews();
+  const msg = document.getElementById(`accountActionMessage`);
+  if (msg) msg.innerHTML = `<div class="inline-msg success">Đã ${acc.locked ? `khóa` : `mở khóa`} tài khoản <strong>${escapeHtml(acc.username)}</strong>.</div>`;
+}
+
+function resetAccountPassword(username, btnEl) {
+  const curUser = getCurrentUser();
+  if (!canManageAdmin(curUser)) return;
+  const acc = appState.accounts.find(a => a.username === username);
+  if (!acc) return;
+
+  if (btnEl && btnEl.dataset.armed !== `true`) {
+    btnEl.dataset.armed = `true`;
+    btnEl.textContent = `Xác nhận Reset?`;
+    btnEl.className = `btn btn-danger btn-sm`;
+    setTimeout(() => {
+      if (btnEl && btnEl.isConnected && btnEl.dataset.armed === `true`) {
+        btnEl.dataset.armed = `false`;
+        btnEl.innerHTML = `<i data-lucide="rotate-ccw" style="width: 14px; height: 14px;"></i><span>Reset MK</span>`;
+        btnEl.className = `btn btn-ghost btn-sm`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+    }, 3500);
+    return;
+  }
+
+  acc.password = acc.defaultPassword;
+  acc.mustChangePassword = true;
+  acc.updatedAt = new Date().toISOString();
+  addAuditLog(`RESET MẬT KHẨU`, acc.username, `Khôi phục về mật khẩu mặc định và yêu cầu đổi lần đầu`);
+  persistState();
+  renderAllViews();
+  const msg = document.getElementById(`accountActionMessage`);
+  if (msg) msg.innerHTML = `<div class="inline-msg success">Đã reset mật khẩu của <strong>${escapeHtml(acc.username)}</strong> về mặc định (<code>${escapeHtml(acc.defaultPassword)}</code>).</div>`;
+}
+
+/* --- TWO-WAY GOOGLE SHEETS SYNC (PULL-BEFORE-PUSH) --- */
+function saveGasUrlConfig() {
+  const user = getCurrentUser();
+  const detailEl = document.getElementById(`syncDetailMessage`);
+  if (!canManageAdmin(user)) {
+    if (detailEl) detailEl.innerHTML = `Cần đăng nhập tài khoản Admin, Bí thư Đoàn hoặc TLTN để lưu cấu hình Web App.`;
+    if (detailEl) detailEl.className = `inline-msg warning`;
+    return;
+  }
+  const url = (document.getElementById(`gasUrlInput`)?.value || ``).trim();
+  appState.gasUrl = url;
+  addAuditLog(`CẤU HÌNH SHEETS`, `gasUrl`, url ? `Đã cập nhật URL Web App GAS` : `Đã xóa URL Web App`);
+  persistState();
+  renderSessionBar();
+  if (detailEl) {
+    detailEl.className = `inline-msg success`;
+    detailEl.textContent = url ? `Đã lưu URL Web App Google Apps Script.` : `Đã xóa URL Web App. Hệ thống hoạt động cục bộ.`;
+  }
+}
+
+function mergeListByKey(localList, remoteList, keyProp, deletedIds) {
+  const deletedSet = new Set(deletedIds || []);
+  const map = new Map();
+  (remoteList || []).forEach(item => {
+    if (item && item[keyProp] && !deletedSet.has(item[keyProp])) {
+      map.set(item[keyProp], item);
+    }
+  });
+  (localList || []).forEach(item => {
+    if (!item || !item[keyProp] || deletedSet.has(item[keyProp])) return;
+    const prev = map.get(item[keyProp]);
+    if (!prev || (item.updatedAt || ``) >= (prev.updatedAt || ``)) {
+      map.set(item[keyProp], item);
+    }
+  });
+  return Array.from(map.values());
+}
+
+function mergeSdbMaps(localSdb, remoteSdb) {
+  const merged = {};
+  const weeks = new Set([...Object.keys(remoteSdb || {}), ...Object.keys(localSdb || {})]);
+  weeks.forEach(wk => {
+    merged[wk] = {};
+    const rWeek = (remoteSdb && remoteSdb[wk]) || {};
+    const lWeek = (localSdb && localSdb[wk]) || {};
+    const classes = new Set([...Object.keys(rWeek), ...Object.keys(lWeek)]);
+    classes.forEach(cls => {
+      const rItem = rWeek[cls];
+      const lItem = lWeek[cls];
+      if (rItem && !lItem) merged[wk][cls] = rItem;
+      else if (lItem && !rItem) merged[wk][cls] = lItem;
+      else if (rItem && lItem) {
+        merged[wk][cls] = (lItem.updatedAt || ``) >= (rItem.updatedAt || ``) ? lItem : rItem;
+      }
+    });
+  });
+  return merged;
+}
+
+async function syncTwoWayGoogleSheets() {
+  const gasUrl = (appState.gasUrl || DEFAULT_GAS_URL || ``).trim();
+  const detailEl = document.getElementById(`syncDetailMessage`);
+  const btn = document.getElementById(`btnSyncNow`);
+
+  if (!gasUrl) {
+    const msg = `Chưa cấu hình URL Web App Google Apps Script. Vui lòng vào Tab 5 (Quản trị & Đồng bộ Sheets) để dán URL đã triển khai.`;
+    showToast(msg, `warning`);
+    if (detailEl) {
+      detailEl.className = `inline-msg warning`;
+      detailEl.textContent = msg;
+    }
+    return;
+  }
+
+  if (btn) btn.disabled = true;
+  try {
+    // 1. PULL
+    const pullUrl = `${gasUrl}${gasUrl.includes(`?`) ? `&` : `?`}action=pull`;
+    const pullResp = await fetch(pullUrl, { method: `GET` });
+    const pullJson = await pullResp.json();
+    if (!pullJson || pullJson.ok === false) {
+      throw new Error((pullJson && pullJson.error) || `Không đọc được dữ liệu từ Google Sheets.`);
+    }
+
+    const remote = pullJson.state || {};
+    // 2. MERGE (Chống ghi đè từ nhiều thiết bị)
+    const mergedDeletedRecs = Array.from(new Set([...(appState.deletedRecordIds || []), ...(remote.deletedRecordIds || [])]));
+    const mergedRecords = mergeListByKey(appState.records, remote.records, `id`, mergedDeletedRecs);
+    const mergedClasses = mergeListByKey(appState.classes, remote.classes, `name`, []);
+    const mergedRules = mergeListByKey(appState.rules, remote.rules, `id`, []);
+    const mergedAccounts = mergeListByKey(appState.accounts, remote.accounts, `username`, []);
+    const mergedSdb = mergeSdbMaps(appState.sdbByWeek, remote.sdbByWeek);
+    const mergedAudit = mergeListByKey(appState.auditLogs, remote.auditLogs, `id`, [])
+      .sort((a, b) => (b.timestamp || ``).localeCompare(a.timestamp || ``))
+      .slice(0, 200);
+
+    appState.records = mergedRecords;
+    appState.deletedRecordIds = mergedDeletedRecs;
+    if (mergedClasses.length > 0) appState.classes = mergedClasses;
+    if (mergedRules.length > 0) appState.rules = mergedRules;
+    if (mergedAccounts.length > 0) appState.accounts = mergedAccounts;
+    appState.sdbByWeek = mergedSdb;
+    appState.auditLogs = mergedAudit;
+
+    // 3. PUSH
+    const pushResp = await fetch(gasUrl, {
+      method: `POST`,
+      headers: { 'Content-Type': `text/plain;charset=utf-8` },
+      body: JSON.stringify({
+        action: `push`,
+        deviceId: appState.deviceId,
+        state: {
+          classes: appState.classes,
+          rules: appState.rules,
+          accounts: appState.accounts,
+          records: appState.records,
+          deletedRecordIds: appState.deletedRecordIds,
+          sdbByWeek: appState.sdbByWeek,
+          auditLogs: appState.auditLogs
+        }
+      })
+    });
+    const pushJson = await pushResp.json();
+    if (!pushJson || pushJson.ok === false) {
+      throw new Error((pushJson && pushJson.error) || `Ghi dữ liệu lên Google Sheets thất bại.`);
+    }
+
+    const now = new Date().toISOString();
+    appState.lastSyncedAt = now;
+    appState.syncLogs.unshift(`${formatDateTime(now)} • Pull-Before-Push thành công (${appState.records.length} bản ghi nhật ký)`);
+    appState.syncLogs = appState.syncLogs.slice(0, 20);
+    await persistState();
+    renderAllViews();
+
+    if (detailEl) {
+      detailEl.className = `inline-msg success`;
+      detailEl.textContent = `Đồng bộ 2 chiều Pull-Before-Push thành công lúc ${formatDateTime(now)}. Đã gộp ${appState.records.length} bản ghi và cập nhật 8 cột vào sheet NhatKyChamDiem.`;
+    }
+    showToast(`Đồng bộ Google Sheets thành công.`, `success`);
+  } catch (err) {
+    const errText = `Không thể kết nối Google Apps Script từ môi trường hiện tại (${err.message || `Kiểm tra CORS / URL Web App / Kết nối mạng`}). Dữ liệu của bạn vẫn được lưu an toàn cục bộ.`;
+    appState.syncLogs.unshift(`${formatDateTime(new Date().toISOString())} • Lỗi: ${err.message || `Kết nối bị chặn`}`);
+    appState.syncLogs = appState.syncLogs.slice(0, 20);
+    renderSyncLogList();
+    if (detailEl) {
+      detailEl.className = `inline-msg warning`;
+      detailEl.textContent = errText;
+    }
+    showToast(`Đồng bộ từ xa chưa kết nối được; dữ liệu vẫn được bảo toàn cục bộ.`, `warning`);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function renderGasCodePreview() {
+  const el = document.getElementById(`gasCodePreview`);
+  if (el) el.textContent = CODE_GS_TEMPLATE;
+}
+
+function copyGasCode(btnEl) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+    navigator.clipboard.writeText(CODE_GS_TEMPLATE).then(() => {
+      if (btnEl) {
+        btnEl.innerHTML = `<i data-lucide="check" style="width: 14px; height: 14px;"></i><span>Đã sao chép</span>`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+      showToast(`Đã sao chép mã Code.gs chuẩn (LockService + 8 cột).`, `success`);
+    }).catch(() => {
+      showToast(`Hãy bôi đen mã trong khung đen để sao chép thủ công.`, `info`);
+    });
+  }
+}
+
+function renderSyncLogList() {
+  const el = document.getElementById(`syncLogList`);
+  if (!el) return;
+  if (!appState.syncLogs || appState.syncLogs.length === 0) {
+    el.textContent = `Chưa thực hiện đồng bộ từ xa.`;
+    return;
+  }
+  el.innerHTML = appState.syncLogs.map(l => `<div>&bull; ${escapeHtml(l)}</div>`).join(``);
+}
+
+function renderAuditLogsTable() {
+  const tbody = document.getElementById(`auditLogTableBody`);
+  const badge = document.getElementById(`auditTotalBadge`);
+  if (!tbody) return;
+  if (badge) badge.textContent = `${appState.auditLogs.length} VẾT`;
+  tbody.innerHTML = ``;
+
+  appState.auditLogs.forEach(a => {
+    const tr = document.createElement(`tr`);
+    tr.innerHTML = `
+      <td class="mono-muted">${formatDateTime(a.timestamp)}</td>
+      <td>${escapeHtml(a.actor)}</td>
+      <td><span class="status-badge status-tot">${escapeHtml(a.action)}</span></td>
+      <td><strong>${escapeHtml(a.target)}</strong></td>
+      <td>${escapeHtml(a.detail)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+/* --- CALCULATOR, TABS, MODALS, EXPORT, UTILS --- */
+function calculateMissingPenalty() {
+  const x = parseFloat(document.getElementById(`calcX`)?.value || `1`) || 1;
+  const y = parseFloat(document.getElementById(`calcY`)?.value || `0`) || 0;
+  const resEl = document.getElementById(`calcResult`);
+  if (!resEl) return;
+  if (x <= 0) {
+    resEl.textContent = `0 điểm`;
+    return;
+  }
+  let penalty = Math.round(10 * (y / x));
+  if (penalty > 10) penalty = 10;
+  if (penalty < 0) penalty = 0;
+  resEl.textContent = `-${penalty} điểm (Vắng ${y}/${x} người)`;
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll(`.tab-btn`).forEach(b => b.classList.remove(`active`));
+  document.querySelectorAll(`.tab-pane`).forEach(p => p.classList.remove(`active`));
+  const btn = document.getElementById(`btn-${tabId}`);
+  const pane = document.getElementById(tabId);
+  if (btn) btn.classList.add(`active`);
+  if (pane) pane.classList.add(`active`);
+  if (window.lucide && typeof window.lucide.createIcons === `function`) {
+    window.lucide.createIcons();
+  }
+}
+
+function switchAdminSubtab(subId, btnEl) {
+  document.querySelectorAll(`.subtab-btn`).forEach(b => b.classList.remove(`active`));
+  document.querySelectorAll(`.subtab-pane`).forEach(p => p.classList.remove(`active`));
+  if (btnEl) btnEl.classList.add(`active`);
+  const pane = document.getElementById(subId);
+  if (pane) pane.classList.add(`active`);
+}
+
+function filterLeaderboardGrade(grade, btnEl) {
+  appState.currentLeaderboardFilter = grade;
+  if (btnEl && btnEl.parentElement) {
+    btnEl.parentElement.querySelectorAll(`.filter-chip`).forEach(c => c.classList.remove(`active`));
+    btnEl.classList.add(`active`);
+  }
+  const compData = calculateCompetitionData();
+  renderLeaderboard(compData);
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function filterLogByClass(cls, btnEl) {
+  appState.currentLogClassFilter = cls;
+  const allBtn = document.getElementById(`btnFilterAllLog`);
+  if (allBtn) {
+    allBtn.classList.toggle(`active`, cls === `ALL`);
+  }
+  const sel = document.getElementById(`logClassFilter`);
+  if (sel) sel.value = cls;
+  renderLogTable();
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function filterLogByDay(day) {
+  appState.currentLogDayFilter = day;
+  renderLogTable();
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function openModal(id) {
+  const modal = document.getElementById(id);
+  if (modal) modal.classList.add(`open`);
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function closeModal(id) {
+  const modal = document.getElementById(id);
+  if (modal) modal.classList.remove(`open`);
+}
+
+function handleBackdropClick(e, id) {
+  if (e.target && e.target.id === id) {
+    closeModal(id);
+  }
+}
+
+function resetWeeklyDataConfirm(btnEl) {
+  if (btnEl && btnEl.dataset.armed !== `true`) {
+    btnEl.dataset.armed = `true`;
+    btnEl.innerHTML = `<i data-lucide="alert-triangle" style="width: 16px; height: 16px;"></i><span>Nhấn lại để nạp mẫu</span>`;
+    btnEl.className = `btn btn-danger`;
+    if (window.lucide) window.lucide.createIcons();
+    setTimeout(() => {
+      if (btnEl && btnEl.isConnected && btnEl.dataset.armed === `true`) {
+        btnEl.dataset.armed = `false`;
+        btnEl.innerHTML = `<i data-lucide="rotate-ccw" style="width: 16px; height: 16px;"></i><span>Nạp Mẫu</span>`;
+        btnEl.className = `btn btn-ghost`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+    }, 3500);
+    return;
+  }
+
+  if (btnEl) {
+    btnEl.dataset.armed = `false`;
+    btnEl.innerHTML = `<i data-lucide="rotate-ccw" style="width: 16px; height: 16px;"></i><span>Nạp Mẫu</span>`;
+    btnEl.className = `btn btn-ghost`;
+  }
+  loadDefaultSeedData();
+  initWeekDropdown();
+  persistState();
+  renderAllViews();
+  showToast(`Đã khôi phục dữ liệu mẫu chuẩn TT GDNN-GDTX Phú Mỹ (Tuần 9, 15 lớp, 35 tài khoản).`, `success`);
+}
+
+function exportCompetitionCSV() {
+  const compData = calculateCompetitionData();
+  let csv = `\uFEFF`;
+  csv += `HANG,LOP,KHOI,GVCN,DIEM_GOC,TRU_CHUYEN_CAN,TRU_TAC_PHONG,TRU_NE_NEP_DOAN,DIEM_CONG,DTB_SO_DAU_BAI,TONG_DIEM_TUAN,XEP_LOAI,CHE_DO_XU_LY\n`;
+  compData.all.forEach(c => {
+    csv += `${c.rank},"${c.className}","${c.grade}","${c.gvcn}",${c.baseline},-${c.minusCC},-${c.minusTP},-${c.minusNN},+${c.bonus},+${c.sdbScore},${c.finalScore},"${c.classification}","${c.specialStatus.replace(/"/g, `""`)}"\n`;
+  });
+
+  const filename = `Tong_Ket_Thi_Dua_Tuan_${appState.currentWeek}_PhuMy.csv`;
+  if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+    window.notebookAppApi.triggerFileDownload({
+      content: csv,
+      contentType: `text/csv`,
+      encoding: `UTF-8`,
+      filename
+    });
+  } else {
+    const blob = new Blob([csv], { type: `text/csv;charset=utf-8;` });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement(`a`);
+    link.setAttribute(`href`, url);
+    link.setAttribute(`download`, filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+  showToast(`Đã xuất file ${filename}.`, `success`);
+}
+
+function showToast(msg, type = `info`) {
+  const notice = document.getElementById(`noticeContent`);
+  const toast = document.getElementById(`statusNotice`);
+  if (notice) notice.textContent = msg;
+  if (toast) toast.className = `carbon-toast ${type}`;
+}
+
+function escapeHtml(str) {
+  return String(str ?? ``)
+    .replace(/&/g, `&amp;`)
+    .replace(/</g, `&lt;`)
+    .replace(/>/g, `&gt;`)
+    .replace(/"/g, `&quot;`)
+    .replace(/'/g, `&#39;`);
+}
+
+function formatDateTime(isoStr) {
+  if (!isoStr) return ``;
+  try {
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return isoStr;
+    return d.toLocaleString(`vi-VN`, { hour12: false });
+  } catch (e) {
+    return isoStr;
+  }
+}
+</script>
+</body>
+</html>
